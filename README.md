@@ -37,7 +37,7 @@ Powerful VA scanner ala **Nessus Professional** — plugin-based engine, Knowled
 ### Quick Install
 
 ```bash
-git clone https://github.com/yourusername/vuln-scanner.git
+git clone https://github.com/Kuray12/vulnscan.git
 cd vuln-scanner
 
 # Check & install dependencies + tools
