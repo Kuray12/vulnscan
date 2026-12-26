@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan Insights — {{ result.target.host }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   SCAN INSIGHTS — Clean professional dashboard
+   Based on Nessus-style reference design
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #f5f6f8;
+  --bg-white: #ffffff;
+  --sidebar-bg: #1a2332;
+  --sidebar-hover: #243044;
+  --sidebar-active: #2d3d54;
+
+  --text: #1a2332;
+  --text-secondary: #5a6577;
+  --text-muted: #8b95a7;
+
+  --border: #e2e5ea;
+  --border-light: #eef0f3;
+
+  /* Severity colors */
+  --critical: #e5484d;
+  --critical-bg: #fde8e8;
+  --high: #f76b15;
+  --high-bg: #fef0e6;
+  --medium: #ffb224;
+  --medium-bg: #fff8e6;
+  --low: #3b82f6;
+  --low-bg: #ebf2ff;
+  --info: #6b7280;
+  --info-bg: #f3f4f6;
+
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════════════════════════ */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR
+   ═══════════════════════════════════════════════════════════════ */
+.sidebar {
+  width: 240px;
+  background: var(--sidebar-bg);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-brand .brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-brand .brand-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-brand .brand-icon svg {
+  width: 20px;
+  height: 20px;
+  color: white;
+}
+
+.sidebar-brand .brand-text {
+  color: white;
+}
+
+.sidebar-brand .brand-text .name {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.sidebar-brand .brand-text .sub {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sidebar-nav {
+  padding: 12px 0;
+  flex: 1;
+}
+
+.nav-group-label {
+  padding: 8px 20px 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.35);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-item:hover {
+  background: var(--sidebar-hover);
+  color: white;
+}
+
+.nav-item.active {
+  background: var(--sidebar-active);
+  color: white;
+}
+
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.nav-item.active svg {
+  opacity: 1;
+}
+
+.nav-item .nav-count {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.08);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.nav-item.active .nav-count {
+  background: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8);
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.3);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN
+   ═══════════════════════════════════════════════════════════════ */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOP BAR
+   ═══════════════════════════════════════════════════════════════ */
+.topbar {
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar .file-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.topbar .file-badge:hover {
+  border-color: var(--accent);
+}
+
+.topbar .file-badge svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+.topbar .stats-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.topbar .stats-inline .stat-num {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.topbar .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-primary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+
+.btn-icon:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONTENT
+   ═══════════════════════════════════════════════════════════════ */
+.content {
+  padding: 24px;
+  flex: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   KPI CARDS ROW
+   ═══════════════════════════════════════════════════════════════ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.kpi-card .kpi-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kpi-card .kpi-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.kpi-card .kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.kpi-card .kpi-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.kpi-card .kpi-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.kpi-card .kpi-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.kpi-card.critical .kpi-dot { background: var(--critical); }
+.kpi-card.critical .kpi-value { color: var(--critical); }
+.kpi-card.critical .kpi-bar { background: var(--critical); }
+
+.kpi-card.high .kpi-dot { background: var(--high); }
+.kpi-card.high .kpi-value { color: var(--high); }
+.kpi-card.high .kpi-bar { background: var(--high); }
+
+.kpi-card.medium .kpi-dot { background: var(--medium); }
+.kpi-card.medium .kpi-value { color: var(--medium); }
+.kpi-card.medium .kpi-bar { background: var(--medium); }
+
+.kpi-card.low .kpi-dot { background: var(--low); }
+.kpi-card.low .kpi-value { color: var(--low); }
+.kpi-card.low .kpi-bar { background: var(--low); }
+
+.kpi-card.info .kpi-dot { background: var(--info); }
+.kpi-card.info .kpi-value { color: var(--info); }
+.kpi-card.info .kpi-bar { background: var(--info); }
+
+.kpi-card.total .kpi-dot { background: var(--accent); }
+.kpi-card.total .kpi-value { color: var(--accent); }
+.kpi-card.total .kpi-bar { background: var(--accent); }
+
+/* ═══════════════════════════════════════════════════════════════
+   PANELS (white cards)
+   ═══════════════════════════════════════════════════════════════ */
+.panel {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.panel-header .panel-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.panel-header .panel-link {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.panel-header .panel-link:hover {
+  color: var(--accent-hover);
+}
+
+.panel-body {
+  padding: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOP VULNERABILITIES TABLE
+   ═══════════════════════════════════════════════════════════════ */
+.vuln-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.vuln-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg);
+}
+
+.vuln-table td {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.vuln-table tr:last-child td {
+  border-bottom: none;
+}
+
+.vuln-table tr:hover td {
+  background: #fafbfc;
+}
+
+/* Severity badge pill */
+.sev-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sev-pill.critical { background: var(--critical-bg); color: var(--critical); }
+.sev-pill.high { background: var(--high-bg); color: var(--high); }
+.sev-pill.medium { background: var(--medium-bg); color: var(--medium); }
+.sev-pill.low { background: var(--low-bg); color: var(--low); }
+.sev-pill.info { background: var(--info-bg); color: var(--info); }
+
+.vuln-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.vuln-cvss {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.vuln-cvss .cvss-num {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vuln-hosts {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vuln-hosts .host-count {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.vuln-hosts .host-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Exploit badge */
+.exploit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.exploit-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TWO-COLUMN LAYOUT
+   ═══════════════════════════════════════════════════════════════ */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 1100px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MOST VULNERABLE HOSTS (stacked bars)
+   ═══════════════════════════════════════════════════════════════ */
+.host-list {
+  padding: 8px 0;
+}
+
+.host-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light);
+  transition: background 0.1s;
+}
+
+.host-row:last-child {
+  border-bottom: none;
+}
+
+.host-row:hover {
+  background: #fafbfc;
+}
+
+.host-info {
+  min-width: 160px;
+}
+
+.host-info .host-ip {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+.host-info .host-name {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.host-bar-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.host-bar {
+  flex: 1;
+  height: 28px;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border-light);
+}
+
+.host-bar .bar-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: white;
+  min-width: 24px;
+  transition: filter 0.15s;
+}
+
+.host-bar .bar-segment:hover {
+  filter: brightness(1.1);
+}
+
+.host-bar .bar-critical { background: var(--critical); }
+.host-bar .bar-high { background: var(--high); }
+.host-bar .bar-medium { background: var(--medium); }
+.host-bar .bar-low { background: var(--low); }
+
+.host-total {
+  font-weight: 800;
+  font-size: 1rem;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FINDINGS BY FAMILY (stacked bars)
+   ═══════════════════════════════════════════════════════════════ */
+.family-list {
+  padding: 8px 0;
+}
+
+.family-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.family-row:last-child {
+  border-bottom: none;
+}
+
+.family-name {
+  min-width: 140px;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.family-bar-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.family-bar {
+  flex: 1;
+  height: 24px;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border-light);
+}
+
+.family-bar .bar-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: white;
+  min-width: 20px;
+}
+
+.family-bar .bar-critical { background: var(--critical); }
+.family-bar .bar-high { background: var(--high); }
+.family-bar .bar-medium { background: var(--medium); }
+.family-bar .bar-low { background: var(--low); }
+.family-bar .bar-info { background: var(--info); }
+
+.family-total {
+  font-weight: 800;
+  font-size: 0.95rem;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ALL FINDINGS TABLE (detail view)
+   ═══════════════════════════════════════════════════════════════ */
+.findings-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.findings-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+}
+
+.findings-table td {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+  font-size: 0.88rem;
+}
+
+.findings-table tr:last-child td {
+  border-bottom: none;
+}
+
+.findings-table tr.finding-row {
+  cursor: pointer;
+  transition: background 0.1s;
+  position: relative;
+}
+
+.findings-table tr.finding-row:hover td {
+  background: #f0f7f6;
+}
+
+.findings-table tr.finding-row td:first-child::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid var(--text-muted);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 0.2s;
+}
+
+.findings-table tr.finding-row.open td:first-child::before {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.finding-detail {
+  display: none;
+}
+
+.finding-detail.open {
+  display: table-row;
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.finding-detail td {
+  background: var(--bg);
+  padding: 16px 20px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 800px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+.detail-block h4 {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.detail-block p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.detail-block .solution {
+  color: var(--accent);
+}
+
+.cvss-box {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.cvss-box .cvss-score {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.cvss-box .cvss-vector {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+  font-family: 'SF Mono', 'Consolas', monospace;
+}
+
+.evidence-pre {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 0.75rem;
+  font-family: 'SF Mono', 'Consolas', monospace;
+  color: var(--text-secondary);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 180px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FILTER BAR
+   ═══════════════════════════════════════════════════════════════ */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-white);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.filter-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.search-input {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  width: 220px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PORTS TABLE
+   ═══════════════════════════════════════════════════════════════ */
+.ports-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ports-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ports-table td {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.88rem;
+}
+
+.ports-table .port-num {
+  font-weight: 700;
+  color: var(--accent);
+  font-family: 'SF Mono', monospace;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════════ */
+.report-footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .content { padding: 16px; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Hidden by filter */
+.hidden-by-filter { display: none !important; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VIEW SECTIONS (Topology, Compare, Trends, Projects, Export)
+   ═══════════════════════════════════════════════════════════════ */
+.view-section {
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Topology ── */
+.topology-graph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+.topo-center {
+  display: flex;
+  justify-content: center;
+}
+
+.topo-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 24px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--bg-white);
+  transition: all 0.2s;
+  min-width: 140px;
+}
+
+.topo-host {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(13,148,136,0.05), rgba(13,148,136,0.02));
+}
+
+.topo-host svg {
+  color: var(--accent);
+}
+
+.topo-service {
+  border-color: var(--border);
+  padding: 12px 16px;
+  min-width: 110px;
+}
+
+.topo-service:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.topo-label {
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.topo-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topo-port {
+  font-family: 'SF Mono', monospace;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.topo-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  width: 100%;
+}
+
+.topo-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.topo-line {
+  width: 2px;
+  height: 24px;
+  background: var(--border);
+  position: relative;
+}
+
+.topo-line::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.topo-empty {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  padding: 24px;
+}
+
+/* ── Compare ── */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 800px) {
+  .compare-grid { grid-template-columns: 1fr; }
+}
+
+.compare-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--bg-white);
+}
+
+.compare-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.compare-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.compare-badge.current {
+  background: var(--accent);
+  color: white;
+}
+
+.compare-badge.previous {
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.compare-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.compare-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.compare-sev-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-width: 70px;
+}
+
+.compare-bar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--border-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.compare-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.compare-count {
+  font-weight: 700;
+  font-size: 0.88rem;
+  min-width: 30px;
+  text-align: right;
+}
+
+.compare-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.compare-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.compare-empty p {
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+
+/* ── Trends ── */
+.trends-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.trend-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-width: 70px;
+  color: var(--text-secondary);
+}
+
+.trend-bar-track {
+  flex: 1;
+  height: 24px;
+  background: var(--border-light);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.trend-bar {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.5s ease;
+  min-width: 4px;
+}
+
+.trend-value {
+  font-weight: 800;
+  font-size: 1rem;
+  min-width: 40px;
+  text-align: right;
+}
+
+.trends-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.trends-note svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/* ── Projects ── */
+.projects-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-white);
+  transition: all 0.15s;
+}
+
+.project-card:hover {
+  border-color: var(--accent);
+}
+
+.project-card.active-project {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(13,148,136,0.03), transparent);
+}
+
+.project-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--accent-bg, rgba(13,148,136,0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.project-info {
+  flex: 1;
+}
+
+.project-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.project-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.project-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.project-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.project-status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: white;
+  white-space: nowrap;
+}
+
+.projects-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.projects-note svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/* ── Export ── */
+.export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.export-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-white);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  font-family: var(--font);
+}
+
+.export-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.export-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.export-info {
+  flex: 1;
+}
+
+.export-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 2px;
+}
+
+.export-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PRINT
+   ═══════════════════════════════════════════════════════════════ */
+@media print {
+  .sidebar { display: none; }
+  .filter-row { display: none; }
+  .finding-detail { display: table-row !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SIDEBAR
+       ═══════════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-row">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="name">Scan Insights</div>
+          <div class="sub">for VulnScan</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showView('dashboard', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Dashboard
+      </a>
+
+      <div class="nav-group-label">Findings</div>
+      <a class="nav-item" onclick="showView('vulnerabilities', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Vulnerabilities
+        <span class="nav-count">{{ result.findings|length }}</span>
+      </a>
+      <a class="nav-item" onclick="showView('hosts', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        Hosts
+        <span class="nav-count">1</span>
+      </a>
+      <a class="nav-item" onclick="showView('services', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+        </svg>
+        Services
+        <span class="nav-count">{{ result.open_ports|length }}</span>
+      </a>
+
+      <div class="nav-group-label">Network</div>
+      <a class="nav-item" onclick="showView('topology', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/>
+          <line x1="12" y1="8" x2="5" y2="16"/><line x1="12" y1="8" x2="19" y2="16"/>
+        </svg>
+        Topology
+      </a>
+
+      <div class="nav-group-label">Overtime</div>
+      <a class="nav-item" onclick="showView('compare', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Compare
+      </a>
+      <a class="nav-item" onclick="showView('trends', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+        </svg>
+        Trends
+      </a>
+
+      <div class="nav-group-label">Files</div>
+      <a class="nav-item" onclick="showView('projects', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        Projects
+      </a>
+      <a class="nav-item" onclick="showView('export', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      Built by <strong>VulnScan</strong><br>
+      v1.0.0 · CVSS v4.0
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MAIN
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="file-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        1 file open
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </div>
+
+      <div class="stats-inline">
+        <span><span class="stat-num">1</span> hosts</span>
+        <span style="color:var(--border)">·</span>
+        <span><span class="stat-num">{{ result.findings|length }}</span> findings</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="window.print()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- ═══════════════════════════════════════════════════════
+           KPI CARDS
+           ═══════════════════════════════════════════════════════ -->
+      <div class="kpi-row">
+        <div class="kpi-card critical">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Critical</span>
+          </div>
+          <div class="kpi-value">{{ result.severity_counts.get('Critical', 0) }}</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card high">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">High</span>
+          </div>
+          <div class="kpi-value">{{ result.severity_counts.get('High', 0) }}</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card medium">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Medium</span>
+          </div>
+          <div class="kpi-value">{{ result.severity_counts.get('Medium', 0) }}</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card low">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Low</span>
+          </div>
+          <div class="kpi-value">{{ result.severity_counts.get('Low', 0) }}</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card info">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Info</span>
+          </div>
+          <div class="kpi-value">{{ result.severity_counts.get('Info', 0) }}</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card total">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Total</span>
+          </div>
+          <div class="kpi-value">{{ result.findings|length }}</div>
+          <div class="kpi-sub">risk score {{ result.risk_score }}</div>
+          <div class="kpi-bar"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           TOP VULNERABILITIES
+           ═══════════════════════════════════════════════════════ -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Top vulnerabilities</h2>
+          <span class="panel-hint">Critical first, then by CVSS score</span>
+          <a class="panel-link" onclick="showView('vulnerabilities', null)">Show all {{ result.findings|length }} findings →</a>
+        </div>
+        <div class="panel-body">
+          <table class="vuln-table">
+            <thead>
+              <tr>
+                <th style="width:100px">Severity</th>
+                <th>Vulnerability</th>
+                <th style="width:100px">CVSS</th>
+                <th style="width:80px;text-align:right">Hosts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in result.findings[:10] %}
+              <tr>
+                <td>
+                  <span class="sev-pill {{ f.severity.value|lower }}">{{ f.severity.value }}</span>
+                </td>
+                <td>
+                  <div class="vuln-title">{{ f.title }}</div>
+                  {% if f.cve_ids %}
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    {% for cve in f.cve_ids[:2] %}{{ cve }}{% if not loop.last %}, {% endif %}{% endfor %}
+                  </div>
+                  {% endif %}
+                </td>
+                <td class="vuln-cvss">
+                  {% if f.cvss_score is not none %}
+                  CVSS <span class="cvss-num">{{ f.cvss_score }}</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  {% else %}—{% endif %}
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           TWO COLUMN: Hosts + Families
+           ═══════════════════════════════════════════════════════ -->
+      <div class="two-col">
+
+        <!-- Most vulnerable hosts -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Most vulnerable hosts</h2>
+            <a class="panel-link">Show all 1 hosts</a>
+          </div>
+          <div class="panel-body">
+            <div class="host-list">
+              {% for f_group in [result.findings] %}
+              <div class="host-row">
+                <div class="host-info">
+                  <div class="host-ip">{{ result.target.host }}</div>
+                  <div class="host-name">scan target</div>
+                </div>
+                <div class="host-bar-container">
+                  <div class="host-bar">
+                    {% set crit = result.severity_counts.get('Critical', 0) %}
+                    {% set high = result.severity_counts.get('High', 0) %}
+                    {% set med = result.severity_counts.get('Medium', 0) %}
+                    {% set low = result.severity_counts.get('Low', 0) %}
+                    {% set total = crit + high + med + low %}
+                    {% if total > 0 %}
+                      {% if crit > 0 %}
+                      <div class="bar-segment bar-critical" style="flex:{{ crit }}" title="Critical: {{ crit }}">{{ crit }}</div>
+                      {% endif %}
+                      {% if high > 0 %}
+                      <div class="bar-segment bar-high" style="flex:{{ high }}" title="High: {{ high }}">{{ high }}</div>
+                      {% endif %}
+                      {% if med > 0 %}
+                      <div class="bar-segment bar-medium" style="flex:{{ med }}" title="Medium: {{ med }}">{{ med }}</div>
+                      {% endif %}
+                      {% if low > 0 %}
+                      <div class="bar-segment bar-low" style="flex:{{ low }}" title="Low: {{ low }}">{{ low }}</div>
+                      {% endif %}
+                    {% else %}
+                      <div class="bar-segment" style="flex:1;background:var(--border-light);color:var(--text-muted)">0</div>
+                    {% endif %}
+                  </div>
+                  <div class="host-total">{{ total }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Findings by family -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Findings by family</h2>
+          </div>
+          <div class="panel-body">
+            <div class="family-list">
+              {% for family, findings in findings_by_family.items() %}
+              <div class="family-row">
+                <div class="family-name">{{ family }}</div>
+                <div class="family-bar-container">
+                  <div class="family-bar">
+                    {% set fam_crit = namespace(n=0) %}
+                    {% set fam_high = namespace(n=0) %}
+                    {% set fam_med = namespace(n=0) %}
+                    {% set fam_low = namespace(n=0) %}
+                    {% for f in findings %}
+                      {% if f.severity.value == 'Critical' %}{% set fam_crit.n = fam_crit.n + 1 %}
+                      {% elif f.severity.value == 'High' %}{% set fam_high.n = fam_high.n + 1 %}
+                      {% elif f.severity.value == 'Medium' %}{% set fam_med.n = fam_med.n + 1 %}
+                      {% elif f.severity.value == 'Low' %}{% set fam_low.n = fam_low.n + 1 %}
+                      {% endif %}
+                    {% endfor %}
+                    {% if fam_crit.n > 0 %}
+                    <div class="bar-segment bar-critical" style="flex:{{ fam_crit.n }}" title="Critical: {{ fam_crit.n }}">{{ fam_crit.n }}</div>
+                    {% endif %}
+                    {% if fam_high.n > 0 %}
+                    <div class="bar-segment bar-high" style="flex:{{ fam_high.n }}" title="High: {{ fam_high.n }}">{{ fam_high.n }}</div>
+                    {% endif %}
+                    {% if fam_med.n > 0 %}
+                    <div class="bar-segment bar-medium" style="flex:{{ fam_med.n }}" title="Medium: {{ fam_med.n }}">{{ fam_med.n }}</div>
+                    {% endif %}
+                    {% if fam_low.n > 0 %}
+                    <div class="bar-segment bar-low" style="flex:{{ fam_low.n }}" title="Low: {{ fam_low.n }}">{{ fam_low.n }}</div>
+                    {% endif %}
+                    {% if findings|length == 0 %}
+                    <div class="bar-segment" style="flex:1;background:var(--border-light);color:var(--text-muted)">0</div>
+                    {% endif %}
+                  </div>
+                  <div class="family-total">{{ findings|length }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           ALL FINDINGS (detail table)
+           ═══════════════════════════════════════════════════════ -->
+      <div class="panel" id="all-findings">
+        <div class="panel-header">
+          <h2>All findings</h2>
+          <span class="panel-hint">{{ result.findings|length }} total — click any row to expand details</span>
+        </div>
+        <div class="panel-body">
+
+          <!-- Filter row -->
+          <div class="filter-row" style="padding:16px 20px;border-bottom:1px solid var(--border-light)">
+            <button class="filter-chip active" data-filter="all" onclick="filterFindings('all')">All</button>
+            {% for sev in ['Critical', 'High', 'Medium', 'Low', 'Info'] %}
+            {% set count = result.severity_counts.get(sev, 0) %}
+            <button class="filter-chip" data-filter="{{ sev }}" onclick="filterFindings('{{ sev }}')">
+              {{ sev }} ({{ count }})
+            </button>
+            {% endfor %}
+            <input type="text" class="search-input" id="searchInput" placeholder="Search findings..." oninput="filterFindings(currentFilter)">
+          </div>
+
+          <table class="findings-table">
+            <thead>
+              <tr>
+                <th style="width:100px">Severity</th>
+                <th style="width:180px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:80px">CVSS</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in result.findings %}
+              <tr class="finding-row" data-sev="{{ f.severity.value }}" data-title="{{ f.title|lower }}"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill {{ f.severity.value|lower }}">{{ f.severity.value }}</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">{{ f.plugin_name }}</div>
+                  <div class="finding-plugin">{{ f.plugin_id }}</div>
+                </td>
+                <td class="finding-title">{{ f.title }}</td>
+                <td style="font-weight:700">
+                  {% if f.cvss_score is not none %}{{ f.cvss_score }}{% else %}—{% endif %}
+                </td>
+                <td style="color:var(--text-secondary)">{{ f.port or '—' }}</td>
+              </tr>
+              <tr class="finding-detail" data-sev="{{ f.severity.value }}" data-title="{{ f.title|lower }}">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>{{ f.description }}</p>
+                      </div>
+                      {% if f.solution %}
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">{{ f.solution }}</p>
+                      </div>
+                      {% endif %}
+                      {% if f.references %}
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        {% for ref in f.references[:3] %}
+                        <a href="{{ ref }}" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">{{ ref }}</a>
+                        {% endfor %}
+                      </div>
+                      {% endif %}
+                    </div>
+                    <div>
+                      {% if f.cvss_vector_str %}
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--{{ f.severity.value|lower }})">{{ f.cvss_score }} / 10</div>
+                          <div class="cvss-vector">{{ f.cvss_vector_str }}</div>
+                        </div>
+                      </div>
+                      {% endif %}
+                      {% if f.evidence %}
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{{ f.evidence | tojson(indent=2) | safe }}</div>
+                      </div>
+                      {% endif %}
+                      {% if f.url %}
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="{{ f.url }}" target="_blank" style="color:var(--accent)">{{ f.url }}</a></p>
+                      </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           OPEN PORTS
+           ═══════════════════════════════════════════════════════ -->
+      {% if result.open_ports %}
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Open ports</h2>
+          <span class="panel-hint">{{ result.open_ports|length }} ports</span>
+        </div>
+        <div class="panel-body">
+          <table class="ports-table">
+            <thead>
+              <tr><th>Port</th><th>Service</th><th>Banner</th></tr>
+            </thead>
+            <tbody>
+              {% for p in result.open_ports %}
+              <tr>
+                <td class="port-num">{{ p.port }}</td>
+                <td>{{ p.service }}</td>
+                <td style="color:var(--text-secondary);font-size:0.82rem">
+                  {{ p.banner[:80] }}{% if p.banner|length > 80 %}…{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: TOPOLOGY
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-topology" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Network Topology</h2>
+            <span class="panel-hint">Service map for {{ result.target.host }}</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            <div class="topology-graph">
+              <!-- Central host node -->
+              <div class="topo-center">
+                <div class="topo-node topo-host">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:28px;height:28px">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                  <div class="topo-label">{{ result.target.host }}</div>
+                  <div class="topo-sub">{{ result.open_ports|length }} open ports</div>
+                </div>
+              </div>
+
+              <!-- Service nodes -->
+              <div class="topo-services">
+                {% for p in result.open_ports %}
+                <div class="topo-connector">
+                  <div class="topo-line"></div>
+                  <div class="topo-node topo-service">
+                    <div class="topo-port">{{ p.port }}</div>
+                    <div class="topo-label">{{ p.service }}</div>
+                    {% if p.banner %}
+                    <div class="topo-sub">{{ p.banner[:40] }}{% if p.banner|length > 40 %}…{% endif %}</div>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endfor %}
+                {% if not result.open_ports %}
+                <div class="topo-empty">No open ports detected</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: COMPARE
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-compare" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Compare Scans</h2>
+            <span class="panel-hint">Severity distribution comparison</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            <div class="compare-grid">
+              <!-- Current scan -->
+              <div class="compare-card">
+                <div class="compare-card-header">
+                  <span class="compare-badge current">Current Scan</span>
+                  <span class="compare-date">{{ generated_at }}</span>
+                </div>
+                <div class="compare-stats">
+                  {% for sev in ['Critical', 'High', 'Medium', 'Low', 'Info'] %}
+                  {% set count = result.severity_counts.get(sev, 0) %}
+                  <div class="compare-stat-row">
+                    <span class="compare-sev-label" style="color:var(--{{ sev|lower }})">{{ sev }}</span>
+                    <div class="compare-bar-track">
+                      {% set max_count = [result.severity_counts.get('Critical',0), result.severity_counts.get('High',0), result.severity_counts.get('Medium',0), result.severity_counts.get('Low',0), result.severity_counts.get('Info',0), 1] | max %}
+                      <div class="compare-bar-fill" style="width:{{ (count / max_count * 100)|round(1) }}%;background:var(--{{ sev|lower }})"></div>
+                    </div>
+                    <span class="compare-count">{{ count }}</span>
+                  </div>
+                  {% endfor %}
+                </div>
+                <div class="compare-footer">
+                  <span>Risk Score: <strong>{{ result.risk_score }}</strong></span>
+                  <span>Findings: <strong>{{ result.findings|length }}</strong></span>
+                </div>
+              </div>
+
+              <!-- Previous scan (placeholder) -->
+              <div class="compare-card">
+                <div class="compare-card-header">
+                  <span class="compare-badge previous">Previous Scan</span>
+                  <span class="compare-date" style="color:var(--text-muted)">No previous scan</span>
+                </div>
+                <div class="compare-empty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;color:var(--text-muted);margin-bottom:12px">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                  <p>Run another scan to compare results over time.</p>
+                  <p style="font-size:0.8rem;color:var(--text-muted)">Use the dashboard to start a new scan.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: TRENDS
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-trends" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Security Trends</h2>
+            <span class="panel-hint">Finding distribution over time</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            {% set max_sev = [
+              result.severity_counts.get('Critical', 0),
+              result.severity_counts.get('High', 0),
+              result.severity_counts.get('Medium', 0),
+              result.severity_counts.get('Low', 0),
+              result.severity_counts.get('Info', 0),
+            ] | max %}
+            {% set denom = max_sev if max_sev > 0 else 1 %}
+            <div class="trends-chart">
+              <div class="trend-item">
+                <div class="trend-label">Critical</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:{{ (result.severity_counts.get('Critical',0) / denom * 100)|round }}%;background:var(--critical)"></div>
+                </div>
+                <div class="trend-value">{{ result.severity_counts.get('Critical', 0) }}</div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">High</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:{{ (result.severity_counts.get('High',0) / denom * 100)|round }}%;background:var(--high)"></div>
+                </div>
+                <div class="trend-value">{{ result.severity_counts.get('High', 0) }}</div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">Medium</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:{{ (result.severity_counts.get('Medium',0) / denom * 100)|round }}%;background:var(--medium)"></div>
+                </div>
+                <div class="trend-value">{{ result.severity_counts.get('Medium', 0) }}</div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">Low</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:{{ (result.severity_counts.get('Low',0) / denom * 100)|round }}%;background:var(--low)"></div>
+                </div>
+                <div class="trend-value">{{ result.severity_counts.get('Low', 0) }}</div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">Info</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:{{ (result.severity_counts.get('Info',0) / denom * 100)|round }}%;background:var(--info)"></div>
+                </div>
+                <div class="trend-value">{{ result.severity_counts.get('Info', 0) }}</div>
+              </div>
+            </div>
+            <div class="trends-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:16px;height:16px">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Trend data accumulates across multiple scans. Run more scans to see historical trends.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: PROJECTS
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-projects" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Projects</h2>
+            <span class="panel-hint">Scan history and projects</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            <div class="projects-grid">
+              <div class="project-card active-project">
+                <div class="project-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                  </svg>
+                </div>
+                <div class="project-info">
+                  <div class="project-name">{{ result.target.host }}</div>
+                  <div class="project-meta">
+                    {{ result.findings|length }} findings · {{ result.duration_seconds }}s · {{ generated_at }}
+                  </div>
+                  <div class="project-badges">
+                    {% for sev in ['Critical', 'High', 'Medium'] %}
+                    {% set count = result.severity_counts.get(sev, 0) %}
+                    {% if count > 0 %}
+                    <span class="project-badge" style="background:var(--{{ sev|lower }})-bg;color:var(--{{ sev|lower }})">{{ count }} {{ sev }}</span>
+                    {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="project-status">Current</div>
+              </div>
+            </div>
+            <div class="projects-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:16px;height:16px">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Projects group related scans together. Use the dashboard to manage scan history.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: EXPORT
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-export" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Export Report</h2>
+            <span class="panel-hint">Download scan results</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            <div class="export-grid">
+              <button class="export-card" onclick="window.print()">
+                <div class="export-icon" style="background:var(--critical-bg);color:var(--critical)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="17"/><line x1="16" y1="17" x2="8" y2="13"/>
+                  </svg>
+                </div>
+                <div class="export-info">
+                  <div class="export-title">PDF / Print</div>
+                  <div class="export-desc">Print this report or save as PDF</div>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--text-muted)">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+
+              <button class="export-card" onclick="exportJSON()">
+                <div class="export-icon" style="background:var(--low-bg);color:var(--low)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px">
+                    <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                  </svg>
+                </div>
+                <div class="export-info">
+                  <div class="export-title">JSON Data</div>
+                  <div class="export-desc">Raw scan data for integrations</div>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--text-muted)">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+
+              <button class="export-card" onclick="exportCSV()">
+                <div class="export-icon" style="background:var(--accent);color:white;opacity:0.9">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </div>
+                <div class="export-info">
+                  <div class="export-title">CSV Spreadsheet</div>
+                  <div class="export-desc">Export findings to spreadsheet</div>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--text-muted)">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="report-footer">
+      Generated by <strong>Scan Insights for VulnScan</strong> · {{ generated_at }}<br>
+      Scan ID: {{ result.scan_id }} · Target: {{ result.target.host }}
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Finding detail toggle
+function toggleFindingDetail(row) {
+  const detail = row.nextElementSibling;
+  if (detail && detail.classList.contains('finding-detail')) {
+    const isOpen = detail.classList.toggle('open');
+    row.classList.toggle('open', isOpen);
+    // Close other open details in same table
+    if (isOpen) {
+      const table = row.closest('table');
+      table.querySelectorAll('tr.finding-row.open').forEach(r => {
+        if (r !== row) {
+          r.classList.remove('open');
+          r.nextElementSibling?.classList.remove('open');
+        }
+      });
+    }
+  }
+}
+
+// Filter
+let currentFilter = 'all';
+
+function filterFindings(sev) {
+  currentFilter = sev;
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.filter === sev);
+  });
+
+  const query = (document.getElementById('searchInput').value || '').toLowerCase();
+
+  document.querySelectorAll('tr.finding-row').forEach(row => {
+    const rowSev = row.dataset.sev;
+    const title = row.dataset.title;
+    const detail = row.nextElementSibling;
+
+    let show = true;
+    if (sev !== 'all' && rowSev !== sev) show = false;
+    if (query && !title.includes(query)) show = false;
+
+    row.classList.toggle('hidden-by-filter', !show);
+    if (detail) {
+      detail.classList.toggle('hidden-by-filter', !show);
+      if (!show) detail.classList.remove('open');
+    }
+  });
+}
+
+// View switching (sidebar)
+function showView(view, el) {
+  document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  // Hide all view sections
+  document.querySelectorAll('.view-section').forEach(v => v.style.display = 'none');
+
+  // Show/hide main content sections based on view
+  const mainSections = document.querySelectorAll('.content > .panel, .content > .kpi-row, .content > .two-col, .content > .filter-row');
+  const viewMap = {
+    'dashboard': 'all',
+    'vulnerabilities': 'vuln-only',
+    'hosts': 'hosts-only',
+    'services': 'services-only',
+    'topology': 'view-topology',
+    'compare': 'view-compare',
+    'trends': 'view-trends',
+    'projects': 'view-projects',
+    'export': 'view-export',
+  };
+
+  const target = viewMap[view];
+
+  if (target === 'all') {
+    // Show everything
+    mainSections.forEach(s => s.style.display = '');
+    document.querySelectorAll('.view-section').forEach(v => v.style.display = 'none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (target.startsWith('view-')) {
+    // Hide main panels, show view section
+    mainSections.forEach(s => s.style.display = 'none');
+    const section = document.getElementById(target);
+    if (section) {
+      section.style.display = 'block';
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  } else if (target === 'vuln-only') {
+    // Show only findings panel
+    mainSections.forEach(s => s.style.display = 'none');
+    document.getElementById('all-findings').style.display = '';
+    document.getElementById('all-findings').scrollIntoView({ behavior: 'smooth' });
+  } else if (target === 'hosts-only') {
+    // Show only hosts section (the two-col with hosts)
+    mainSections.forEach(s => s.style.display = 'none');
+    document.querySelector('.two-col').style.display = '';
+    document.querySelector('.two-col').scrollIntoView({ behavior: 'smooth' });
+  } else if (target === 'services-only') {
+    // Show only ports panel
+    mainSections.forEach(s => s.style.display = 'none');
+    const portsPanel = document.querySelector('.ports-table')?.closest('.panel');
+    if (portsPanel) {
+      portsPanel.style.display = '';
+      portsPanel.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+}
+
+// Export functions
+function exportJSON() {
+  const data = {{ result.to_dict() | tojson | safe }};
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vulnscan-{{ result.target.host }}-{{ result.scan_id }}.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportCSV() {
+  const findings = {{ findings_json | safe }};
+  const headers = ['Severity', 'Plugin', 'Title', 'CVSS', 'Port', 'URL'];
+  const rows = findings.map(f => [
+    f.severity,
+    f.plugin_name,
+    '"' + String(f.title).replace(/"/g, '""') + '"',
+    f.cvss_score !== null && f.cvss_score !== undefined ? f.cvss_score : '',
+    f.port !== null && f.port !== undefined ? f.port : '',
+    f.url || '',
+  ]);
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vulnscan-{{ result.target.host }}-{{ result.scan_id }}.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

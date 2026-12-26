@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>google.com — VulnScan Report</title>
+<style>
+:root {
+  --bg: #14171f;
+  --bg2: #1c2030;
+  --bg3: #252a3d;
+  --panel: #1a1e2e;
+  --text: #d7dae3;
+  --text2: #8b93a7;
+  --text3: #5c6478;
+  --border: #2a3045;
+  --accent: #4a7cff;
+  --accent2: #6c8fff;
+  --green: #3ddc84;
+  --critical: #d64550;
+  --high: #e8703a;
+  --medium: #e8a838;
+  --low: #4a90d9;
+  --info: #7a8499;
+  --none: #555d70;
+  --sidebar-w: 240px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ===== Layout ===== */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== Sidebar (Nessus-style) ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  padding: 1.25rem 0;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar .logo {
+  padding: 0 1.25rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+.sidebar .logo h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sidebar .logo h1 .dot { color: var(--accent); }
+.sidebar .logo .sub {
+  font-size: 0.7rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 0.15rem;
+}
+
+.sidebar .section-label {
+  padding: 0.5rem 1.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+}
+
+.sidebar .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1.25rem;
+  cursor: pointer;
+  color: var(--text2);
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+  font-size: 0.88rem;
+}
+.sidebar .nav-item:hover {
+  background: var(--bg3);
+  color: var(--text);
+}
+.sidebar .nav-item.active {
+  background: rgba(74, 124, 255, 0.08);
+  color: var(--accent2);
+  border-left-color: var(--accent);
+}
+.sidebar .nav-item .count-badge {
+  margin-left: auto;
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  min-width: 1.4rem;
+  text-align: center;
+}
+.sidebar .nav-item.active .count-badge {
+  background: var(--accent);
+  color: white;
+}
+
+/* Severity filter items */
+.sidebar .sev-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 0.88rem;
+  transition: background 0.15s;
+}
+.sidebar .sev-item:hover { background: var(--bg3); }
+.sidebar .sev-item .sev-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.sidebar .sev-item .sev-count {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* ===== Main ===== */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== Top bar ===== */
+.topbar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.topbar .host-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.topbar .host-info .host-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.topbar .host-info .scan-id {
+  font-size: 0.75rem;
+  color: var(--text3);
+  background: var(--bg3);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+/* Risk badge */
+.risk-gauge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+.risk-gauge .gauge-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  position: relative;
+}
+.risk-gauge .gauge-circle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid;
+  border-color: inherit;
+}
+.risk-gauge .risk-label {
+  font-size: 0.75rem;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.risk-gauge .risk-value {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+/* Meta chips */
+.meta-chips {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.chip {
+  background: var(--bg3);
+  color: var(--text2);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.chip .chip-val { color: var(--text); font-weight: 600; }
+
+/* ===== Content ===== */
+.content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+/* ===== Summary stats row ===== */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.stat-card .stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.stat-card .stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.stat-card .stat-label {
+  font-size: 0.72rem;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ===== Plugin/Finding table (Nessus-style) ===== */
+.plugin-section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.plugin-section .section-head {
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--bg3);
+  cursor: pointer;
+  user-select: none;
+}
+.plugin-section .section-head .arrow {
+  transition: transform 0.2s;
+  color: var(--text2);
+  font-size: 0.7rem;
+}
+.plugin-section.collapsed .section-head .arrow { transform: rotate(-90deg); }
+.plugin-section .section-head h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex: 1;
+}
+.plugin-section .section-head .count {
+  font-size: 0.75rem;
+  color: var(--text2);
+  background: var(--bg);
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+}
+.plugin-section .section-body { display: block; }
+.plugin-section.collapsed .section-body { display: none; }
+
+.plugin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.plugin-table th {
+  text-align: left;
+  padding: 0.6rem 1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  position: sticky;
+  top: 0;
+}
+.plugin-table td {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.plugin-table tr:last-child td { border-bottom: none; }
+.plugin-table tr.finding-row { cursor: pointer; transition: background 0.1s; }
+.plugin-table tr.finding-row:hover { background: rgba(74, 124, 255, 0.05); }
+
+/* Severity cell */
+.sev-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.sev-cell .sev-bar {
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+}
+.sev-cell .sev-text {
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.sev-cell .cvss-num {
+  font-size: 0.72rem;
+  color: var(--text3);
+  font-family: monospace;
+}
+
+/* Plugin name cell */
+.plugin-cell .plugin-name { font-weight: 600; }
+.plugin-cell .plugin-id {
+  font-size: 0.7rem;
+  color: var(--text3);
+  font-family: monospace;
+}
+
+/* Finding detail row */
+.detail-row { display: none; }
+.detail-row.open { display: table-row; }
+.detail-row td {
+  background: var(--bg2);
+  padding: 1rem 1.25rem;
+}
+.detail-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+@media (max-width: 900px) {
+  .detail-content { grid-template-columns: 1fr; }
+}
+.detail-block h4 {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text3);
+  margin-bottom: 0.35rem;
+}
+.detail-block p { font-size: 0.88rem; color: var(--text); }
+.detail-block .solution-text { color: var(--green); }
+.detail-block .refs a {
+  color: var(--accent2);
+  text-decoration: none;
+  font-size: 0.82rem;
+  display: block;
+  margin-bottom: 0.2rem;
+}
+.detail-block .evidence-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+  font-family: 'Consolas', monospace;
+  font-size: 0.78rem;
+  color: var(--text2);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 200px;
+}
+.cvss-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+  font-family: monospace;
+  font-size: 0.78rem;
+}
+.cvss-box .cvss-vector {
+  color: var(--accent2);
+  word-break: break-all;
+}
+.cvss-box .cvss-score-big {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+/* Open ports table */
+.ports-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ports-table th {
+  text-align: left;
+  padding: 0.6rem 1rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+}
+.ports-table td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.ports-table .port-num {
+  font-weight: 700;
+  color: var(--accent2);
+  font-family: monospace;
+}
+
+/* ===== Filter bar ===== */
+.filter-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-bar .filter-label {
+  font-size: 0.78rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 0.25rem;
+}
+.filter-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 0.8rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--text); }
+.filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.filter-btn .f-count {
+  background: rgba(0,0,0,0.2);
+  padding: 0 0.4rem;
+  border-radius: 8px;
+  font-size: 0.72rem;
+}
+.filter-btn.active .f-count { background: rgba(255,255,255,0.25); }
+
+/* Search */
+.search-box {
+  margin-left: auto;
+  position: relative;
+}
+.search-box input {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem 0.4rem 2rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  width: 220px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-box input:focus { border-color: var(--accent); }
+.search-box .search-icon {
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 0.85rem;
+}
+
+/* ===== Footer ===== */
+.report-footer {
+  text-align: center;
+  color: var(--text3);
+  font-size: 0.78rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ===== Empty state ===== */
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text2);
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+/* ===== Print ===== */
+@media print {
+  .sidebar { display: none; }
+  .detail-row { display: table-row !important; }
+  .filter-bar { display: none; }
+}
+
+/* Hide rows by filter */
+tr.finding-row.hidden-by-filter { display: none; }
+tr.detail-row.hidden-by-filter { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1><span class="dot">🛡️</span> VulnScan</h1>
+      <div class="sub">Vulnerability Report</div>
+    </div>
+
+    <div class="section-label">Scan</div>
+    <div class="nav-item active" onclick="showSection('all', this)">
+      📋 All Findings
+      <span class="count-badge">26</span>
+    </div>
+
+    <div class="section-label">Severity</div>
+    
+    
+    <div class="sev-item" onclick="filterSeverity('Critical', this)">
+      <span class="sev-dot" style="background: #d64550"></span>
+      Critical
+      <span class="sev-count" style="color: #d64550">0</span>
+    </div>
+    
+    
+    <div class="sev-item" onclick="filterSeverity('High', this)">
+      <span class="sev-dot" style="background: #e8703a"></span>
+      High
+      <span class="sev-count" style="color: #e8703a">0</span>
+    </div>
+    
+    
+    <div class="sev-item" onclick="filterSeverity('Medium', this)">
+      <span class="sev-dot" style="background: #e8a838"></span>
+      Medium
+      <span class="sev-count" style="color: #e8a838">4</span>
+    </div>
+    
+    
+    <div class="sev-item" onclick="filterSeverity('Low', this)">
+      <span class="sev-dot" style="background: #4a90d9"></span>
+      Low
+      <span class="sev-count" style="color: #4a90d9">7</span>
+    </div>
+    
+    
+    <div class="sev-item" onclick="filterSeverity('Info', this)">
+      <span class="sev-dot" style="background: #7a8499"></span>
+      Info
+      <span class="sev-count" style="color: #7a8499">15</span>
+    </div>
+    
+
+    <div class="section-label" style="margin-top:1rem">Host</div>
+    <div class="nav-item" style="cursor:default">
+      🖥️ google.com
+    </div>
+    
+    <div class="nav-item" onclick="scrollToPorts(this)" style="cursor:pointer">
+      🔓 Open Ports
+      <span class="count-badge">2</span>
+    </div>
+    
+
+    <div class="section-label" style="margin-top:1rem">Info</div>
+    <div class="nav-item" style="cursor:default; font-size:0.78rem; color:var(--text3)">
+      Scan ID: c5fc1fc3<br>
+      2026-12-25 23:47:52
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="host-info">
+        <span class="host-name">🖥️ google.com</span>
+        <span class="scan-id">c5fc1fc3</span>
+      </div>
+
+      <div class="meta-chips">
+        <div class="chip">⏱️ <span class="chip-val">15.09s</span></div>
+        <div class="chip">🔌 <span class="chip-val">20</span> plugins</div>
+        <div class="chip">📅 <span class="chip-val">2026-12-25 23:47:52</span></div>
+      </div>
+
+      
+      
+      
+      <div class="risk-gauge">
+        <div class="gauge-circle" style="color:var(--medium); border-color:var(--medium)">
+          31.5
+        </div>
+        <div>
+          <div class="risk-label">Risk Score</div>
+          <div class="risk-value" style="color:var(--medium)">Medium</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(74,124,255,0.12); color:var(--accent2)">📊</div>
+          <div>
+            <div class="stat-value">26</div>
+            <div class="stat-label">Total Findings</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(214,69,80,0.12); color:var(--critical)">🔴</div>
+          <div>
+            <div class="stat-value" style="color:var(--critical)">0</div>
+            <div class="stat-label">Critical</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(232,112,58,0.12); color:var(--high)">🟠</div>
+          <div>
+            <div class="stat-value" style="color:var(--high)">0</div>
+            <div class="stat-label">High</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(232,168,56,0.12); color:var(--medium)">🟡</div>
+          <div>
+            <div class="stat-value" style="color:var(--medium)">4</div>
+            <div class="stat-label">Medium</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(74,144,217,0.12); color:var(--low)">🔵</div>
+          <div>
+            <div class="stat-value" style="color:var(--low)">7</div>
+            <div class="stat-label">Low</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(122,132,153,0.12); color:var(--info)">⚪</div>
+          <div>
+            <div class="stat-value" style="color:var(--info)">15</div>
+            <div class="stat-label">Info</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <span class="filter-label">Filter:</span>
+        <button class="filter-btn active" data-filter="all" onclick="applyFilter('all')">
+          All <span class="f-count">26</span>
+        </button>
+        
+        
+        <button class="filter-btn" data-filter="Critical" onclick="applyFilter('Critical')">
+          Critical <span class="f-count">0</span>
+        </button>
+        
+        
+        <button class="filter-btn" data-filter="High" onclick="applyFilter('High')">
+          High <span class="f-count">0</span>
+        </button>
+        
+        
+        <button class="filter-btn" data-filter="Medium" onclick="applyFilter('Medium')">
+          Medium <span class="f-count">4</span>
+        </button>
+        
+        
+        <button class="filter-btn" data-filter="Low" onclick="applyFilter('Low')">
+          Low <span class="f-count">7</span>
+        </button>
+        
+        
+        <button class="filter-btn" data-filter="Info" onclick="applyFilter('Info')">
+          Info <span class="f-count">15</span>
+        </button>
+        
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search findings..." oninput="applySearch()">
+        </div>
+      </div>
+
+      <!-- Open Ports section -->
+      
+      <div class="plugin-section" id="ports-section">
+        <div class="section-head" onclick="toggleSection(this)">
+          <span class="arrow">▼</span>
+          <h2>🔓 Open Ports</h2>
+          <span class="count">2</span>
+        </div>
+        <div class="section-body">
+          <table class="ports-table">
+            <thead>
+              <tr><th>Port</th><th>Service</th><th>Banner</th></tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td class="port-num">80</td>
+                <td>HTTP</td>
+                <td style="color:var(--text2); font-size:0.8rem;">
+                  
+                </td>
+              </tr>
+              
+              <tr>
+                <td class="port-num">443</td>
+                <td>HTTPS</td>
+                <td style="color:var(--text2); font-size:0.8rem;">
+                  
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+
+      <!-- Findings by family -->
+      
+      <div class="plugin-section" data-family="Web Servers">
+        <div class="section-head" onclick="toggleSection(this)">
+          <span class="arrow">▼</span>
+          <h2>
+            🌐
+            
+            Web Servers
+          </h2>
+          <span class="count">6</span>
+        </div>
+        <div class="section-body">
+          <table class="plugin-table">
+            <thead>
+              <tr>
+                <th style="width:130px">Severity</th>
+                <th style="width:200px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr class="finding-row" data-sev="Medium" data-title="missing content-security-policy"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #e8a838"></span>
+                    <div>
+                      <div class="sev-text" style="color: #e8a838">Medium</div>
+                      
+                      <div class="cvss-num">CVSS 8.9</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTTP Security Headers</div>
+                  <div class="plugin-id">http-headers</div>
+                </td>
+                <td>Missing Content-Security-Policy</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Medium" data-title="missing content-security-policy">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>CSP mitigates XSS and data injection attacks.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Add a Content-Security-Policy header with appropriate directives.</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                          
+                          <a href="https://owasp.org/www-project-secure-headers/" target="_blank">https://owasp.org/www-project-secure-headers/</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #e8a838">
+                            8.9 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "header": "content-security-policy",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Medium" data-title="missing hsts header"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #e8a838"></span>
+                    <div>
+                      <div class="sev-text" style="color: #e8a838">Medium</div>
+                      
+                      <div class="cvss-num">CVSS 4.3</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTTP Security Headers</div>
+                  <div class="plugin-id">http-headers</div>
+                </td>
+                <td>Missing HSTS header</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Medium" data-title="missing hsts header">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Strict-Transport-Security forces HTTPS connections.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Add: Strict-Transport-Security: max-age=31536000; includeSubDomains</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                          
+                          <a href="https://owasp.org/www-project-secure-headers/" target="_blank">https://owasp.org/www-project-secure-headers/</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #e8a838">
+                            4.3 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "header": "strict-transport-security",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="missing referrer-policy"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #4a90d9"></span>
+                    <div>
+                      <div class="sev-text" style="color: #4a90d9">Low</div>
+                      
+                      <div class="cvss-num">CVSS 4.3</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTTP Security Headers</div>
+                  <div class="plugin-id">http-headers</div>
+                </td>
+                <td>Missing Referrer-Policy</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Low" data-title="missing referrer-policy">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Controls referrer information sent with requests.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Add: Referrer-Policy: strict-origin-when-cross-origin</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                          
+                          <a href="https://owasp.org/www-project-secure-headers/" target="_blank">https://owasp.org/www-project-secure-headers/</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #4a90d9">
+                            4.3 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "header": "referrer-policy",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="missing x-content-type-options"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #4a90d9"></span>
+                    <div>
+                      <div class="sev-text" style="color: #4a90d9">Low</div>
+                      
+                      <div class="cvss-num">CVSS 4.3</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTTP Security Headers</div>
+                  <div class="plugin-id">http-headers</div>
+                </td>
+                <td>Missing X-Content-Type-Options</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Low" data-title="missing x-content-type-options">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Prevents MIME-type sniffing.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Add: X-Content-Type-Options: nosniff</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                          
+                          <a href="https://owasp.org/www-project-secure-headers/" target="_blank">https://owasp.org/www-project-secure-headers/</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #4a90d9">
+                            4.3 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "header": "x-content-type-options",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="missing permissions-policy"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTTP Security Headers</div>
+                  <div class="plugin-id">http-headers</div>
+                </td>
+                <td>Missing Permissions-Policy</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="missing permissions-policy">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Controls browser features (camera, microphone, geolocation, etc.).</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Add: Permissions-Policy: geolocation=(), camera=()</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                          
+                          <a href="https://owasp.org/www-project-secure-headers/" target="_blank">https://owasp.org/www-project-secure-headers/</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "header": "permissions-policy",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="server header discloses: gws"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTTP Security Headers</div>
+                  <div class="plugin-id">http-headers</div>
+                </td>
+                <td>Server header discloses: gws</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="server header discloses: gws">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Server header reveals software version.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Consider removing or obfuscating the Server header.</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                          
+                          <a href="https://owasp.org/www-project-secure-headers/" target="_blank">https://owasp.org/www-project-secure-headers/</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "server": "gws"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="plugin-section" data-family="Web Applications">
+        <div class="section-head" onclick="toggleSection(this)">
+          <span class="arrow">▼</span>
+          <h2>
+            🌍
+            
+            Web Applications
+          </h2>
+          <span class="count">9</span>
+        </div>
+        <div class="section-body">
+          <table class="plugin-table">
+            <thead>
+              <tr>
+                <th style="width:130px">Severity</th>
+                <th style="width:200px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr class="finding-row" data-sev="Medium" data-title="mixed content: 1 http resource(s) on https page"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #e8a838"></span>
+                    <div>
+                      <div class="sev-text" style="color: #e8a838">Medium</div>
+                      
+                      <div class="cvss-num">CVSS 4.3</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTML Meta &amp; Page Analysis</div>
+                  <div class="plugin-id">html-meta</div>
+                </td>
+                <td>Mixed content: 1 HTTP resource(s) on HTTPS page</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Medium" data-title="mixed content: 1 http resource(s) on https page">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Page loads resources over HTTP while served via HTTPS. This causes browser warnings and potential man-in-the-middle issues.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Update resource URLs to use HTTPS or protocol-relative URLs.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #e8a838">
+                            4.3 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "mixed_content_count": 1
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Medium" data-title="no http → https redirect"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #e8a838"></span>
+                    <div>
+                      <div class="sev-text" style="color: #e8a838">Medium</div>
+                      
+                      <div class="cvss-num">CVSS 4.3</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTTP to HTTPS Redirect</div>
+                  <div class="plugin-id">redirect-http</div>
+                </td>
+                <td>No HTTP → HTTPS redirect</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Medium" data-title="no http → https redirect">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>HTTP request stayed on HTTP: http://www.google.com/</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Configure server to redirect all HTTP traffic to HTTPS.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #e8a838">
+                            4.3 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "http_url": "http://www.google.com/"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="missing charset declaration"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #4a90d9"></span>
+                    <div>
+                      <div class="sev-text" style="color: #4a90d9">Low</div>
+                      
+                      <div class="cvss-num">CVSS 4.2</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTML Meta &amp; Page Analysis</div>
+                  <div class="plugin-id">html-meta</div>
+                </td>
+                <td>Missing charset declaration</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Low" data-title="missing charset declaration">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>No &lt;meta charset&gt; tag found.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Add: &lt;meta charset=&#34;utf-8&#34;&gt;</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #4a90d9">
+                            4.2 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="path exists: /crossdomain.xml (http 200)"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #4a90d9"></span>
+                    <div>
+                      <div class="sev-text" style="color: #4a90d9">Low</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Common Path Probing</div>
+                  <div class="plugin-id">common-paths</div>
+                </td>
+                <td>Path exists: /crossdomain.xml (HTTP 200)</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Low" data-title="path exists: /crossdomain.xml (http 200)">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/crossdomain.xml returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #4a90d9">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/crossdomain.xml",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/crossdomain.xml" target="_blank" style="color:var(--accent2)">https://www.google.com/crossdomain.xml</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="missing viewport meta tag"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">HTML Meta &amp; Page Analysis</div>
+                  <div class="plugin-id">html-meta</div>
+                </td>
+                <td>Missing viewport meta tag</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="missing viewport meta tag">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>No viewport meta tag — page may not be mobile-optimized.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Add: &lt;meta name=&#34;viewport&#34; content=&#34;width=device-width, initial-scale=1&#34;&gt;</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent2)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="path exists: /favicon.ico (http 200)"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Common Path Probing</div>
+                  <div class="plugin-id">common-paths</div>
+                </td>
+                <td>Path exists: /favicon.ico (HTTP 200)</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="path exists: /favicon.ico (http 200)">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/favicon.ico returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/favicon.ico",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/favicon.ico" target="_blank" style="color:var(--accent2)">https://www.google.com/favicon.ico</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="path exists: /health (http 200)"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Common Path Probing</div>
+                  <div class="plugin-id">common-paths</div>
+                </td>
+                <td>Path exists: /health (HTTP 200)</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="path exists: /health (http 200)">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/health returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/health",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://health.google/" target="_blank" style="color:var(--accent2)">https://health.google/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="path exists: /robots.txt (http 200)"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Common Path Probing</div>
+                  <div class="plugin-id">common-paths</div>
+                </td>
+                <td>Path exists: /robots.txt (HTTP 200)</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="path exists: /robots.txt (http 200)">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/robots.txt returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/robots.txt",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/robots.txt" target="_blank" style="color:var(--accent2)">https://www.google.com/robots.txt</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="path exists: /sitemap.xml (http 200)"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Common Path Probing</div>
+                  <div class="plugin-id">common-paths</div>
+                </td>
+                <td>Path exists: /sitemap.xml (HTTP 200)</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="path exists: /sitemap.xml (http 200)">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/sitemap.xml returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/sitemap.xml",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/sitemap.xml" target="_blank" style="color:var(--accent2)">https://www.google.com/sitemap.xml</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="plugin-section" data-family="APIs">
+        <div class="section-head" onclick="toggleSection(this)">
+          <span class="arrow">▼</span>
+          <h2>
+            🔗
+            
+            APIs
+          </h2>
+          <span class="count">4</span>
+        </div>
+        <div class="section-body">
+          <table class="plugin-table">
+            <thead>
+              <tr>
+                <th style="width:130px">Severity</th>
+                <th style="width:200px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr class="finding-row" data-sev="Low" data-title="verbose error at /api/nonexistent (http 404)"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #4a90d9"></span>
+                    <div>
+                      <div class="sev-text" style="color: #4a90d9">Low</div>
+                      
+                      <div class="cvss-num">CVSS 4.2</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Verbose Error Messages</div>
+                  <div class="plugin-id">json-error</div>
+                </td>
+                <td>Verbose error at /api/nonexistent (HTTP 404)</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Low" data-title="verbose error at /api/nonexistent (http 404)">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Error page contains stack trace or verbose output.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Return generic error messages in production.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #4a90d9">
+                            4.2 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/api/nonexistent",
+  "pattern": "at .+\\(.+:\\d+\\)"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://google.com/api/nonexistent" target="_blank" style="color:var(--accent2)">https://google.com/api/nonexistent</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="verbose error at /api/v1/nonexistent (http 404)"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #4a90d9"></span>
+                    <div>
+                      <div class="sev-text" style="color: #4a90d9">Low</div>
+                      
+                      <div class="cvss-num">CVSS 4.2</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Verbose Error Messages</div>
+                  <div class="plugin-id">json-error</div>
+                </td>
+                <td>Verbose error at /api/v1/nonexistent (HTTP 404)</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Low" data-title="verbose error at /api/v1/nonexistent (http 404)">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Error page contains stack trace or verbose output.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Return generic error messages in production.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #4a90d9">
+                            4.2 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/api/v1/nonexistent",
+  "pattern": "at .+\\(.+:\\d+\\)"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://google.com/api/v1/nonexistent" target="_blank" style="color:var(--accent2)">https://google.com/api/v1/nonexistent</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="verbose error at /nonexistent-page (http 404)"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #4a90d9"></span>
+                    <div>
+                      <div class="sev-text" style="color: #4a90d9">Low</div>
+                      
+                      <div class="cvss-num">CVSS 4.2</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Verbose Error Messages</div>
+                  <div class="plugin-id">json-error</div>
+                </td>
+                <td>Verbose error at /nonexistent-page (HTTP 404)</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Low" data-title="verbose error at /nonexistent-page (http 404)">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Error page contains stack trace or verbose output.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Solution</h4>
+                        <p class="solution-text">Return generic error messages in production.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #4a90d9">
+                            4.2 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/nonexistent-page",
+  "pattern": "at .+\\(.+:\\d+\\)"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://google.com/nonexistent-page" target="_blank" style="color:var(--accent2)">https://google.com/nonexistent-page</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="api documentation at /docs"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">API Endpoint Discovery</div>
+                  <div class="plugin-id">api-endpoints</div>
+                </td>
+                <td>API documentation at /docs</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="api documentation at /docs">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>API docs accessible at /docs.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "path": "/docs"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&amp;emr=1&amp;followup=https://docs.google.com/&amp;osid=1&amp;passive=1209600&amp;flowName=WebLiteSignIn&amp;flowEntry=ServiceLogin&amp;dsh=S-1355761618:1798217265719617" target="_blank" style="color:var(--accent2)">https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&amp;emr=1&amp;followup=https://docs.google.com/&amp;osid=1&amp;passive=1209600&amp;flowName=WebLiteSignIn&amp;flowEntry=ServiceLogin&amp;dsh=S-1355761618:1798217265719617</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="plugin-section" data-family="DNS">
+        <div class="section-head" onclick="toggleSection(this)">
+          <span class="arrow">▼</span>
+          <h2>
+            📡
+            
+            DNS
+          </h2>
+          <span class="count">4</span>
+        </div>
+        <div class="section-body">
+          <table class="plugin-table">
+            <thead>
+              <tr>
+                <th style="width:130px">Severity</th>
+                <th style="width:200px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr class="finding-row" data-sev="Info" data-title="dns resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">DNS Resolution &amp; Records</div>
+                  <div class="plugin-id">dns-info</div>
+                </td>
+                <td>DNS resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="dns resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>google.com resolves to 6 address(es).</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://developers.cloudflare.com/dns/" target="_blank">https://developers.cloudflare.com/dns/</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "addresses": [
+    "142.251.10.100",
+    "142.251.10.101",
+    "142.251.10.102",
+    "142.251.10.113",
+    "142.251.10.138",
+    "142.251.10.139"
+  ]
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="reverse dns: 142.251.10.100 → sd-in-f100.1e100.net"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Reverse DNS Lookup</div>
+                  <div class="plugin-id">reverse-dns</div>
+                </td>
+                <td>Reverse DNS: 142.251.10.100 → sd-in-f100.1e100.net</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="reverse dns: 142.251.10.100 → sd-in-f100.1e100.net">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>PTR record for 142.251.10.100 is sd-in-f100.1e100.net.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "ip": "142.251.10.100",
+  "ptr": "sd-in-f100.1e100.net"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="reverse dns: 142.251.10.101 → sd-in-f101.1e100.net"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Reverse DNS Lookup</div>
+                  <div class="plugin-id">reverse-dns</div>
+                </td>
+                <td>Reverse DNS: 142.251.10.101 → sd-in-f101.1e100.net</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="reverse dns: 142.251.10.101 → sd-in-f101.1e100.net">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>PTR record for 142.251.10.101 is sd-in-f101.1e100.net.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "ip": "142.251.10.101",
+  "ptr": "sd-in-f101.1e100.net"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="reverse dns: 142.251.10.102 → sd-in-f102.1e100.net"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Reverse DNS Lookup</div>
+                  <div class="plugin-id">reverse-dns</div>
+                </td>
+                <td>Reverse DNS: 142.251.10.102 → sd-in-f102.1e100.net</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="reverse dns: 142.251.10.102 → sd-in-f102.1e100.net">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>PTR record for 142.251.10.102 is sd-in-f102.1e100.net.</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "ip": "142.251.10.102",
+  "ptr": "sd-in-f102.1e100.net"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="plugin-section" data-family="Miscellaneous">
+        <div class="section-head" onclick="toggleSection(this)">
+          <span class="arrow">▼</span>
+          <h2>
+            📦
+            Miscellaneous
+          </h2>
+          <span class="count">1</span>
+        </div>
+        <div class="section-body">
+          <table class="plugin-table">
+            <thead>
+              <tr>
+                <th style="width:130px">Severity</th>
+                <th style="width:200px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr class="finding-row" data-sev="Info" data-title="favicon found"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Favicon Fingerprint</div>
+                  <div class="plugin-id">favicon-hash</div>
+                </td>
+                <td>Favicon found</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="favicon found">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Favicon at /favicon.ico (hash: 3798651587).</p>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "hash_signed": -496315709,
+  "hash_unsigned": 3798651587
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/favicon.ico" target="_blank" style="color:var(--accent2)">https://www.google.com/favicon.ico</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="plugin-section" data-family="Port scanners">
+        <div class="section-head" onclick="toggleSection(this)">
+          <span class="arrow">▼</span>
+          <h2>
+            🔌
+            
+            Port scanners
+          </h2>
+          <span class="count">1</span>
+        </div>
+        <div class="section-body">
+          <table class="plugin-table">
+            <thead>
+              <tr>
+                <th style="width:130px">Severity</th>
+                <th style="width:200px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr class="finding-row" data-sev="Info" data-title="open ports discovered: 80, 443"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">Port Scanner</div>
+                  <div class="plugin-id">port-scan</div>
+                </td>
+                <td>Open ports discovered: 80, 443</td>
+                <td style="font-family:monospace; color:var(--text2)">—</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="open ports discovered: 80, 443">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Found 2 open ports.</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://en.wikipedia.org/wiki/Port_scan" target="_blank">https://en.wikipedia.org/wiki/Port_scan</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "open_ports": [
+    {
+      "banner": "",
+      "port": 80,
+      "service": "HTTP"
+    },
+    {
+      "banner": "",
+      "port": 443,
+      "service": "HTTPS"
+    }
+  ]
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="plugin-section" data-family="SSL/TLS">
+        <div class="section-head" onclick="toggleSection(this)">
+          <span class="arrow">▼</span>
+          <h2>
+            🔒
+            
+            SSL/TLS
+          </h2>
+          <span class="count">1</span>
+        </div>
+        <div class="section-body">
+          <table class="plugin-table">
+            <thead>
+              <tr>
+                <th style="width:130px">Severity</th>
+                <th style="width:200px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr class="finding-row" data-sev="Info" data-title="tls version: tlsv1.3"
+                  onclick="toggleDetail(this)">
+                <td>
+                  <div class="sev-cell">
+                    <span class="sev-bar" style="background: #7a8499"></span>
+                    <div>
+                      <div class="sev-text" style="color: #7a8499">Info</div>
+                      
+                      <div class="cvss-num">CVSS 0.0</div>
+                      
+                    </div>
+                  </div>
+                </td>
+                <td class="plugin-cell">
+                  <div class="plugin-name">TLS/SSL Certificate &amp; Configuration Check</div>
+                  <div class="plugin-id">tls-check</div>
+                </td>
+                <td>TLS version: TLSv1.3</td>
+                <td style="font-family:monospace; color:var(--text2)">443</td>
+              </tr>
+              <tr class="detail-row" data-sev="Info" data-title="tls version: tlsv1.3">
+                <td colspan="4">
+                  <div class="detail-content">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Server uses TLSv1.3.</p>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>References</h4>
+                        <div class="refs">
+                          
+                          <a href="https://ssl-config.mozilla.org/" target="_blank">https://ssl-config.mozilla.org/</a>
+                          
+                        </div>
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score-big" style="color: #7a8499">
+                            0.0 / 10
+                          </div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:0.75rem">
+                        <h4>Evidence</h4>
+                        <div class="evidence-box">{
+  "tls_version": "TLSv1.3"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+
+      
+
+    </div><!-- /content -->
+
+    <div class="report-footer">
+      Generated by <strong style="color:var(--text2)">VulnScan</strong> · CVSS v4.0 · 2026-12-25 23:47:52<br>
+      Scan ID: c5fc1fc3 · Target: google.com
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ===== Section toggle =====
+function toggleSection(head) {
+  head.parentElement.classList.toggle('collapsed');
+}
+
+// ===== Finding detail toggle =====
+function toggleDetail(row) {
+  const detail = row.nextElementSibling;
+  if (detail && detail.classList.contains('detail-row')) {
+    detail.classList.toggle('open');
+  }
+}
+
+// ===== Severity filter =====
+let currentFilter = 'all';
+
+function applyFilter(sev) {
+  currentFilter = sev;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.filter === sev);
+  });
+  applyFiltersToRows();
+}
+
+function filterSeverity(sev, el) {
+  applyFilter(sev);
+  document.querySelectorAll('.sev-item').forEach(s => s.style.background = '');
+  if (el) el.style.background = 'var(--bg3)';
+}
+
+function applySearch() {
+  applyFiltersToRows();
+}
+
+function applyFiltersToRows() {
+  const query = (document.getElementById('searchInput').value || '').toLowerCase();
+
+  document.querySelectorAll('tr.finding-row').forEach(row => {
+    const sev = row.dataset.sev;
+    const title = row.dataset.title;
+    const detail = row.nextElementSibling;
+
+    let show = true;
+    if (currentFilter !== 'all' && sev !== currentFilter) show = false;
+    if (query && !title.includes(query)) show = false;
+
+    row.classList.toggle('hidden-by-filter', !show);
+    if (detail) detail.classList.toggle('hidden-by-filter', !show);
+    if (!show && detail) detail.classList.remove('open');
+  });
+
+  // Hide empty family sections
+  document.querySelectorAll('.plugin-section[data-family]').forEach(section => {
+    const visibleRows = section.querySelectorAll('tr.finding-row:not(.hidden-by-filter)').length;
+    section.style.display = visibleRows > 0 ? '' : 'none';
+  });
+}
+
+// ===== Scroll to ports =====
+function scrollToPorts(el) {
+  const section = document.getElementById('ports-section');
+  if (section) section.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ===== Sidebar nav =====
+function showSection(id, el) {
+  document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  applyFilter('all');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

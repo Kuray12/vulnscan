@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VulnScan Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   VULNSCAN DASHBOARD — CYBERPUNK UI
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --bg-void: #050508;
+  --bg-deep: #0a0d12;
+  --bg-panel: #0f1319;
+  --bg-card: #141922;
+  --bg-elevated: #1a2130;
+  --bg-hover: #1e2738;
+
+  --neon-green: #00ff41;
+  --neon-cyan: #00e5ff;
+  --neon-magenta: #ff2e97;
+  --neon-amber: #ffb800;
+
+  --sev-critical: #ff3b47;
+  --sev-high: #ff7b2e;
+  --sev-medium: #ffb800;
+  --sev-low: #00e5ff;
+  --sev-info: #6b7a99;
+
+  --text-primary: #e8ecf4;
+  --text-secondary: #8b95ad;
+  --text-muted: #4a5568;
+
+  --border: #1e2738;
+  --border-light: #2a3548;
+
+  --font-ui: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-void);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scanline overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0, 255, 65, 0.012) 2px, rgba(0, 255, 65, 0.012) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════════════════════════ */
+.header {
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-md) var(--space-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.header-brand .shield {
+  width: 28px;
+  height: 28px;
+  color: var(--neon-green);
+  filter: drop-shadow(0 0 6px rgba(0, 255, 65, 0.4));
+}
+
+.header-brand .brand-text {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.header-brand .brand-text .accent {
+  color: var(--neon-green);
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
+}
+
+.header-brand .brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.btn-refresh {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-refresh:hover {
+  border-color: var(--neon-green);
+  color: var(--neon-green);
+}
+
+.btn-refresh svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONTAINER
+   ═══════════════════════════════════════════════════════════════ */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-xl);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCAN FORM — Terminal panel
+   ═══════════════════════════════════════════════════════════════ */
+.scan-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: var(--space-lg);
+  margin-bottom: var(--space-xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+}
+
+.scan-panel h2 {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.scan-panel h2 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--neon-green);
+}
+
+.form-row {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.form-group label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.form-group input,
+.form-group select {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  background: var(--bg-void);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--neon-green);
+  box-shadow: 0 0 0 3px rgba(0, 255, 65, 0.1);
+}
+
+.form-group input::placeholder {
+  color: var(--text-muted);
+}
+
+.form-group input[type="text"] {
+  min-width: 300px;
+}
+
+.btn-scan {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--neon-green);
+  border: none;
+  border-radius: 6px;
+  padding: 10px 24px;
+  color: var(--bg-void);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-scan:hover {
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-scan:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-scan svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SCAN LIST
+   ═══════════════════════════════════════════════════════════════ */
+.scan-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.scan-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: var(--space-md) var(--space-lg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.scan-card:hover {
+  border-color: var(--neon-green);
+  background: var(--bg-elevated);
+  transform: translateX(4px);
+}
+
+.scan-card .host {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.95rem;
+  min-width: 180px;
+  color: var(--neon-cyan);
+}
+
+.scan-card .meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.scan-card .badges {
+  display: flex;
+  gap: 6px;
+}
+
+.sev-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid;
+}
+
+.risk-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODAL
+   ═══════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 5, 8, 0.85);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  overflow-y: auto;
+  padding: var(--space-xl);
+}
+
+.modal-overlay.open {
+  display: block;
+}
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-width: 1000px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-elevated);
+}
+
+.modal-header h2 {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  transition: color 0.2s ease;
+}
+
+.modal-close:hover {
+  color: var(--text-primary);
+}
+
+.modal-body {
+  padding: var(--space-md);
+}
+
+.modal-body iframe {
+  width: 100%;
+  height: 75vh;
+  border: none;
+  border-radius: 6px;
+  background: var(--bg-void);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: var(--space-xl);
+  right: var(--space-xl);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--neon-green);
+  color: var(--bg-void);
+  padding: 12px 20px;
+  border-radius: 6px;
+  z-index: 200;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EMPTY STATE
+   ═══════════════════════════════════════════════════════════════ */
+.empty-state {
+  text-align: center;
+  padding: 60px var(--space-xl);
+  color: var(--text-secondary);
+}
+
+.empty-state .empty-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto var(--space-md);
+  color: var(--neon-green);
+  opacity: 0.4;
+}
+
+.empty-state p {
+  font-size: 0.9rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .container { padding: var(--space-md); }
+  .header { padding: var(--space-md); }
+  .form-group input[type="text"] { min-width: 200px; }
+  .scan-card { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <svg class="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+    <div>
+      <div class="brand-text">VULN<span class="accent">SCAN</span></div>
+      <div class="brand-sub">Vulnerability Dashboard</div>
+    </div>
+  </div>
+  <button class="btn-refresh" onclick="refreshScans()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+    </svg>
+    Refresh
+  </button>
+</div>
+
+<div class="container">
+
+  <!-- Scan Form -->
+  <div class="scan-panel">
+    <h2>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+      New Scan
+    </h2>
+    <div class="form-row">
+      <div class="form-group" style="flex:1">
+        <label>Target Host</label>
+        <input type="text" id="hostInput" placeholder="example.com or https://example.com">
+      </div>
+      <div class="form-group">
+        <label>Profile</label>
+        <select id="profileSelect">
+          <option value="default">Advanced (full scan)</option>
+          <option value="quick">Quick (network only)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>&nbsp;</label>
+        <button class="btn-scan" id="scanBtn" onclick="startScan()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          Start Scan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan List -->
+  <div id="scanList">
+    <div class="empty-state">
+      <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      <p>No scans yet. Enter a host above to start your first scan.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Scan Detail</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <iframe id="modalFrame" src="about:blank"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api';
+
+async function api(path) {
+  const r = await fetch(API + path);
+  return r.json();
+}
+
+async function refreshScans() {
+  try {
+    const data = await api('/scans');
+    renderScanList(data.scans);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function renderScanList(scans) {
+  const el = document.getElementById('scanList');
+  if (!scans || scans.length === 0) {
+    el.innerHTML = `<div class="empty-state">
+      <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      <p>No scans yet. Enter a host above to start your first scan.</p>
+    </div>`;
+    return;
+  }
+
+  const sevColors = {
+    Critical: '#ff3b47',
+    High: '#ff7b2e',
+    Medium: '#ffb800',
+    Low: '#00e5ff',
+    Info: '#6b7a99'
+  };
+
+  el.innerHTML = '<div class="scan-list">' + scans.map(s => {
+    const badges = ['Critical','High','Medium','Low']
+      .filter(sev => s.severity_counts[sev] > 0)
+      .map(sev => `<span class="sev-badge" style="color:${sevColors[sev]};border-color:${sevColors[sev]}40;background:${sevColors[sev]}10">${s.severity_counts[sev]} ${sev}</span>`)
+      .join('');
+
+    const rs = s.risk_score;
+    let riskColor = rs >= 60 ? 'var(--sev-critical)' : rs >= 40 ? 'var(--sev-high)' : rs >= 20 ? 'var(--sev-medium)' : 'var(--neon-green)';
+
+    return `<div class="scan-card" onclick="openScan('${s.scan_id}')">
+      <div class="host">${s.target.host}</div>
+      <div class="meta">
+        ${s.finished_at ? new Date(s.finished_at).toLocaleString() : 'Running…'}
+        · ${s.duration_seconds}s
+        · ${s.findings.length} findings
+        · ${s.plugin_count} plugins
+      </div>
+      <div class="badges">${badges}</div>
+      <div class="risk-pill" style="color:${riskColor}">RISK ${rs}</div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+async function startScan() {
+  const host = document.getElementById('hostInput').value.trim();
+  if (!host) { showToast('Enter a host first', 'var(--sev-medium)'); return; }
+
+  const btn = document.getElementById('scanBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><circle cx="12" cy="12" r="10" stroke-dasharray="30 70"/></svg> Scanning…`;
+
+  try {
+    const r = await fetch(API + '/scan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({host, profile: document.getElementById('profileSelect').value})
+    });
+    const data = await r.json();
+    showToast(`Scan complete — ${data.findings.length} findings`, 'var(--neon-green)');
+    document.getElementById('hostInput').value = '';
+    refreshScans();
+    if (data.scan_id) openScan(data.scan_id);
+  } catch (e) {
+    showToast('Scan failed: ' + e.message, 'var(--sev-critical)');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Start Scan`;
+  }
+}
+
+function openScan(scanId) {
+  document.getElementById('modalTitle').textContent = 'Scan — ' + scanId;
+  document.getElementById('modalFrame').src = API + '/scans/' + scanId + '/report';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('modalFrame').src = 'about:blank';
+}
+
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color || 'var(--neon-green)';
+  t.style.color = color === 'var(--neon-green)' ? 'var(--bg-void)' : 'var(--text-primary)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Spin animation for loading
+const style = document.createElement('style');
+style.textContent = `@keyframes spin { to { transform: rotate(360deg); } }`;
+document.head.appendChild(style);
+
+// Enter key
+document.getElementById('hostInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startScan();
+});
+
+// Initial load + auto-refresh
+refreshScans();
+setInterval(refreshScans, 10000);
+</script>
+</body>
+</html>

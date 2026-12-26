@@ -1,0 +1,719 @@
+{
+  "scan_id": "c5fc1fc3",
+  "target": {
+    "host": "google.com",
+    "ports": null,
+    "is_web": true
+  },
+  "profile": {
+    "name": "Advanced",
+    "timeout": 10.0
+  },
+  "started_at": "2026-12-25T16:47:37.372887+00:00",
+  "finished_at": "2026-12-25T16:47:52.463915+00:00",
+  "duration_seconds": 15.09,
+  "severity_counts": {
+    "Critical": 0,
+    "High": 0,
+    "Medium": 4,
+    "Low": 7,
+    "Info": 15,
+    "None": 0
+  },
+  "risk_score": 31.5,
+  "open_ports": [
+    {
+      "port": 80,
+      "service": "HTTP",
+      "banner": ""
+    },
+    {
+      "port": 443,
+      "service": "HTTPS",
+      "banner": ""
+    }
+  ],
+  "host_info": {},
+  "plugin_count": 20,
+  "findings": [
+    {
+      "id": "fe2602d2",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Medium",
+      "title": "Missing Content-Security-Policy",
+      "description": "CSP mitigates XSS and data injection attacks.",
+      "solution": "Add a Content-Security-Policy header with appropriate directives.",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [],
+      "cvss_score": 8.9,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:R/VC:H/VI:H/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "content-security-policy",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "7fd1a955",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Medium",
+      "title": "Missing HSTS header",
+      "description": "Strict-Transport-Security forces HTTPS connections.",
+      "solution": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "strict-transport-security",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "8dfc398c",
+      "plugin_id": "html-meta",
+      "plugin_name": "HTML Meta & Page Analysis",
+      "category": "web",
+      "severity": "Medium",
+      "title": "Mixed content: 1 HTTP resource(s) on HTTPS page",
+      "description": "Page loads resources over HTTP while served via HTTPS. This causes browser warnings and potential man-in-the-middle issues.",
+      "solution": "Update resource URLs to use HTTPS or protocol-relative URLs.",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "mixed_content_count": 1
+      },
+      "output": ""
+    },
+    {
+      "id": "4e4dcbc2",
+      "plugin_id": "redirect-http",
+      "plugin_name": "HTTP to HTTPS Redirect",
+      "category": "web",
+      "severity": "Medium",
+      "title": "No HTTP → HTTPS redirect",
+      "description": "HTTP request stayed on HTTP: http://www.google.com/",
+      "solution": "Configure server to redirect all HTTP traffic to HTTPS.",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "http_url": "http://www.google.com/"
+      },
+      "output": ""
+    },
+    {
+      "id": "ee66cc67",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Low",
+      "title": "Missing Referrer-Policy",
+      "description": "Controls referrer information sent with requests.",
+      "solution": "Add: Referrer-Policy: strict-origin-when-cross-origin",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "referrer-policy",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "f2622fdc",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Low",
+      "title": "Missing X-Content-Type-Options",
+      "description": "Prevents MIME-type sniffing.",
+      "solution": "Add: X-Content-Type-Options: nosniff",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "x-content-type-options",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "cec3b4a6",
+      "plugin_id": "html-meta",
+      "plugin_name": "HTML Meta & Page Analysis",
+      "category": "web",
+      "severity": "Low",
+      "title": "Missing charset declaration",
+      "description": "No <meta charset> tag found.",
+      "solution": "Add: <meta charset=\"utf-8\">",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 4.2,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {},
+      "output": ""
+    },
+    {
+      "id": "b583839f",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Low",
+      "title": "Path exists: /crossdomain.xml (HTTP 200)",
+      "description": "/crossdomain.xml returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/crossdomain.xml",
+      "evidence": {
+        "path": "/crossdomain.xml",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "55c5b407",
+      "plugin_id": "json-error",
+      "plugin_name": "Verbose Error Messages",
+      "category": "api",
+      "severity": "Low",
+      "title": "Verbose error at /api/nonexistent (HTTP 404)",
+      "description": "Error page contains stack trace or verbose output.",
+      "solution": "Return generic error messages in production.",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 4.2,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://google.com/api/nonexistent",
+      "evidence": {
+        "path": "/api/nonexistent",
+        "pattern": "at .+\\(.+:\\d+\\)"
+      },
+      "output": ""
+    },
+    {
+      "id": "ed4f6ee7",
+      "plugin_id": "json-error",
+      "plugin_name": "Verbose Error Messages",
+      "category": "api",
+      "severity": "Low",
+      "title": "Verbose error at /api/v1/nonexistent (HTTP 404)",
+      "description": "Error page contains stack trace or verbose output.",
+      "solution": "Return generic error messages in production.",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 4.2,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://google.com/api/v1/nonexistent",
+      "evidence": {
+        "path": "/api/v1/nonexistent",
+        "pattern": "at .+\\(.+:\\d+\\)"
+      },
+      "output": ""
+    },
+    {
+      "id": "f6e08c5a",
+      "plugin_id": "json-error",
+      "plugin_name": "Verbose Error Messages",
+      "category": "api",
+      "severity": "Low",
+      "title": "Verbose error at /nonexistent-page (HTTP 404)",
+      "description": "Error page contains stack trace or verbose output.",
+      "solution": "Return generic error messages in production.",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 4.2,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://google.com/nonexistent-page",
+      "evidence": {
+        "path": "/nonexistent-page",
+        "pattern": "at .+\\(.+:\\d+\\)"
+      },
+      "output": ""
+    },
+    {
+      "id": "0e6c1186",
+      "plugin_id": "api-endpoints",
+      "plugin_name": "API Endpoint Discovery",
+      "category": "api",
+      "severity": "Info",
+      "title": "API documentation at /docs",
+      "description": "API docs accessible at /docs.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S-1355761618:1798217265719617",
+      "evidence": {
+        "path": "/docs"
+      },
+      "output": ""
+    },
+    {
+      "id": "5f803096",
+      "plugin_id": "dns-info",
+      "plugin_name": "DNS Resolution & Records",
+      "category": "dns",
+      "severity": "Info",
+      "title": "DNS resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139",
+      "description": "google.com resolves to 6 address(es).",
+      "solution": "",
+      "references": [
+        "https://developers.cloudflare.com/dns/"
+      ],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "addresses": [
+          "142.251.10.100",
+          "142.251.10.101",
+          "142.251.10.102",
+          "142.251.10.113",
+          "142.251.10.138",
+          "142.251.10.139"
+        ]
+      },
+      "output": ""
+    },
+    {
+      "id": "785a2bcd",
+      "plugin_id": "favicon-hash",
+      "plugin_name": "Favicon Fingerprint",
+      "category": "web",
+      "severity": "Info",
+      "title": "Favicon found",
+      "description": "Favicon at /favicon.ico (hash: 3798651587).",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/favicon.ico",
+      "evidence": {
+        "hash_unsigned": 3798651587,
+        "hash_signed": -496315709
+      },
+      "output": ""
+    },
+    {
+      "id": "7e251c5c",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Info",
+      "title": "Missing Permissions-Policy",
+      "description": "Controls browser features (camera, microphone, geolocation, etc.).",
+      "solution": "Add: Permissions-Policy: geolocation=(), camera=()",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "permissions-policy",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "735fb312",
+      "plugin_id": "html-meta",
+      "plugin_name": "HTML Meta & Page Analysis",
+      "category": "web",
+      "severity": "Info",
+      "title": "Missing viewport meta tag",
+      "description": "No viewport meta tag — page may not be mobile-optimized.",
+      "solution": "Add: <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {},
+      "output": ""
+    },
+    {
+      "id": "52a7cb68",
+      "plugin_id": "port-scan",
+      "plugin_name": "Port Scanner",
+      "category": "network",
+      "severity": "Info",
+      "title": "Open ports discovered: 80, 443",
+      "description": "Found 2 open ports.",
+      "solution": "",
+      "references": [
+        "https://en.wikipedia.org/wiki/Port_scan"
+      ],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "open_ports": [
+          {
+            "port": 80,
+            "service": "HTTP",
+            "banner": ""
+          },
+          {
+            "port": 443,
+            "service": "HTTPS",
+            "banner": ""
+          }
+        ]
+      },
+      "output": ""
+    },
+    {
+      "id": "b7c40cac",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Info",
+      "title": "Path exists: /favicon.ico (HTTP 200)",
+      "description": "/favicon.ico returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/favicon.ico",
+      "evidence": {
+        "path": "/favicon.ico",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "7a622671",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Info",
+      "title": "Path exists: /health (HTTP 200)",
+      "description": "/health returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://health.google/",
+      "evidence": {
+        "path": "/health",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "77681451",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Info",
+      "title": "Path exists: /robots.txt (HTTP 200)",
+      "description": "/robots.txt returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/robots.txt",
+      "evidence": {
+        "path": "/robots.txt",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "264d6abd",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Info",
+      "title": "Path exists: /sitemap.xml (HTTP 200)",
+      "description": "/sitemap.xml returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/sitemap.xml",
+      "evidence": {
+        "path": "/sitemap.xml",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "0e4373dc",
+      "plugin_id": "reverse-dns",
+      "plugin_name": "Reverse DNS Lookup",
+      "category": "dns",
+      "severity": "Info",
+      "title": "Reverse DNS: 142.251.10.100 → sd-in-f100.1e100.net",
+      "description": "PTR record for 142.251.10.100 is sd-in-f100.1e100.net.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "ip": "142.251.10.100",
+        "ptr": "sd-in-f100.1e100.net"
+      },
+      "output": ""
+    },
+    {
+      "id": "53473927",
+      "plugin_id": "reverse-dns",
+      "plugin_name": "Reverse DNS Lookup",
+      "category": "dns",
+      "severity": "Info",
+      "title": "Reverse DNS: 142.251.10.101 → sd-in-f101.1e100.net",
+      "description": "PTR record for 142.251.10.101 is sd-in-f101.1e100.net.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "ip": "142.251.10.101",
+        "ptr": "sd-in-f101.1e100.net"
+      },
+      "output": ""
+    },
+    {
+      "id": "2e5d3aa6",
+      "plugin_id": "reverse-dns",
+      "plugin_name": "Reverse DNS Lookup",
+      "category": "dns",
+      "severity": "Info",
+      "title": "Reverse DNS: 142.251.10.102 → sd-in-f102.1e100.net",
+      "description": "PTR record for 142.251.10.102 is sd-in-f102.1e100.net.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "ip": "142.251.10.102",
+        "ptr": "sd-in-f102.1e100.net"
+      },
+      "output": ""
+    },
+    {
+      "id": "4fedd5e4",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Info",
+      "title": "Server header discloses: gws",
+      "description": "Server header reveals software version.",
+      "solution": "Consider removing or obfuscating the Server header.",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "server": "gws"
+      },
+      "output": ""
+    },
+    {
+      "id": "611076bd",
+      "plugin_id": "tls-check",
+      "plugin_name": "TLS/SSL Certificate & Configuration Check",
+      "category": "tls",
+      "severity": "Info",
+      "title": "TLS version: TLSv1.3",
+      "description": "Server uses TLSv1.3.",
+      "solution": "",
+      "references": [
+        "https://ssl-config.mozilla.org/"
+      ],
+      "cve_ids": [],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": 443,
+      "url": null,
+      "evidence": {
+        "tls_version": "TLSv1.3"
+      },
+      "output": ""
+    }
+  ]
+}

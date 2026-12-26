@@ -1,0 +1,953 @@
+{
+  "scan_id": "2c0c1d4a",
+  "target": {
+    "host": "google.com",
+    "ports": null,
+    "is_web": true
+  },
+  "profile": {
+    "name": "default",
+    "timeout": 10.0
+  },
+  "started_at": "2026-12-25T17:36:24.416317+00:00",
+  "finished_at": "2026-12-25T17:36:50.473306+00:00",
+  "duration_seconds": 26.06,
+  "severity_counts": {
+    "Critical": 0,
+    "High": 0,
+    "Medium": 4,
+    "Low": 7,
+    "Info": 17,
+    "None": 0
+  },
+  "risk_score": 30.7,
+  "open_ports": [],
+  "host_info": {
+    "facts": 5,
+    "intents": 11,
+    "graph": {
+      "goals": 1,
+      "intents": 11,
+      "facts": 5,
+      "findings": 0,
+      "edges": 12,
+      "recent_facts": [
+        {
+          "label": "HTTP analysis on google.com: {\"status\": 200, \"headers\": {\"Content-Type\": \"text/html; charset=ISO-8859-1\", \"Date\": \"Fri, 25 Dec 2026 17:36:50 GMT\", \"Expires\": \"-1\", \"Cache-Control\": \"private, max-age=0\", \"Content-Security-Policy-R",
+          "data": {
+            "tool": "http_request",
+            "result": {
+              "status": 200,
+              "headers": {
+                "Content-Type": "text/html; charset=ISO-8859-1",
+                "Date": "Fri, 25 Dec 2026 17:36:50 GMT",
+                "Expires": "-1",
+                "Cache-Control": "private, max-age=0",
+                "Content-Security-Policy-Report-Only": "object-src 'none';base-uri 'self';script-src 'nonce-SIPwDlQBlyCf-Qw_WUtgtw' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/gws/other-hp",
+                "Accept-CH": "Sec-CH-Prefers-Color-Scheme",
+                "P3P": "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\"",
+                "Content-Encoding": "gzip",
+                "Server": "gws",
+                "X-XSS-Protection": "0",
+                "X-Frame-Options": "SAMEORIGIN",
+                "Set-Cookie": "__Secure-STRP=ABNhA6hgjHRClnJU1KsDz1clJ8n11aTJJrK0w8VFVOT9NPHrter8jxItD8_2n540L3gK-MsEriNnxR-CSPFNJE1LtVWoIaXCGbOY; expires=Fri, 25-Dec-2026 17:41:50 GMT; path=/; domain=.google.com; Secure; HttpOnly; SameSite=strict, AEC=Aaa9EJoXypyqgNxYuLbWn_dlB_pM3Y75nqTqPF00uNjmvTsCjrKcGQ8Nu0I; expires=Wed, 23-Jun-2027 17:36:50 GMT; path=/; domain=.google.com; Secure; HttpOnly; SameSite=lax, NID=CvMBCAESpQEBktb8T3IV-u1c3QIUmaXqgabBdsMCsaWYCLu_PjzhXd9MkMfm-pDV-Bu-wa3NSWX3szJ9A0GdiK-8-kXH8m0nLi7-DgS39D1mveMr1eDcuyEwayJeiAgULro0y9KKYEj1ZorYWiSkIvysMXZFm1utKYIevaHa6Aaa1viY_RUXIMx3kkmV_tWr1G04UzH9snciFHxZClGMsVoGxvDXsc2rE0PoBZcoATJFAUbWjh9g8Q6KBvchCiKkjvmqkpc39P1tC_p0DMZsmy5KG5yJjYDN3VHa-9pW0pCSsJCuX2tAVotCYh8VsAeGMm0QGtEC; expires=Sat, 26-Jun-2027 17:36:50 GMT; path=/; domain=.google.com; HttpOnly",
+                "Alt-Svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+                "Transfer-Encoding": "chunked"
+              },
+              "body_preview": "<!doctype html><html itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"id\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"><meta content=\"/images/branding/googleg/1x/googleg_standard_color_128dp.png\" itemprop=\"image\"><title>Google</title><script nonce=\"SIPwDlQBlyCf-Qw_WUtgtw\">(function(){var _g={kEI:'sqkua7qsENy64-EP1puRyQo',kEXPI:'0,4318858,16105,344796,5534370,320,68,241,100,206,5989769,137,30819157,25446232,176146,200568,79555,63177,34514,3026,30,766,74226,40994",
+              "url": "https://www.google.com/"
+            }
+          }
+        },
+        {
+          "label": "HTTP analysis and security headers: {\"status\": 200, \"headers\": {\"Content-Type\": \"text/html; charset=ISO-8859-1\", \"Date\": \"Fri, 25 Dec 2026 17:36:49 GMT\", \"Expires\": \"-1\", \"Cache-Control\": \"private, max-age=0\", \"Content-Security-Policy-R",
+          "data": {
+            "tool": "http_request",
+            "result": {
+              "status": 200,
+              "headers": {
+                "Content-Type": "text/html; charset=ISO-8859-1",
+                "Date": "Fri, 25 Dec 2026 17:36:49 GMT",
+                "Expires": "-1",
+                "Cache-Control": "private, max-age=0",
+                "Content-Security-Policy-Report-Only": "object-src 'none';base-uri 'self';script-src 'nonce-hKOt3Y_7aObe3CrTsfA-hQ' 'strict-dynamic' 'report-sample' 'unsafe-eval' 'unsafe-inline' https: http:;report-uri https://csp.withgoogle.com/csp/gws/other-hp",
+                "Accept-CH": "Sec-CH-Prefers-Color-Scheme",
+                "P3P": "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\"",
+                "Content-Encoding": "gzip",
+                "Server": "gws",
+                "X-XSS-Protection": "0",
+                "X-Frame-Options": "SAMEORIGIN",
+                "Set-Cookie": "__Secure-STRP=ABNhA6g2V6b2-AaDA23OunxQQ1NIy07FiOK_Rb1YKZztpMfXNGGrrFAQd2cll-FeKSxfPAiaji4wiAQNY5BUdpM9aurg8GJWb9qm; expires=Fri, 25-Dec-2026 17:41:49 GMT; path=/; domain=.google.com; Secure; HttpOnly; SameSite=strict, AEC=Aaa9EJoXZA856mT2u92IEbhqSVfBq64ZyA7wXGmKb1lQExePHFqWPcaZrQ; expires=Wed, 23-Jun-2027 17:36:49 GMT; path=/; domain=.google.com; Secure; HttpOnly; SameSite=lax, NID=CvMBCAESpQEBktb8T2jVQ6sB8hStJkM-isrvE_arZCpGo9IbtJsj9FnzZFFx7l8Ptgj7VsI5vDjbdMDV1jF6tuCtaH9XFBmgVzWZgc5lKbRYz7fDAR9-P2QhuLq4vWdI5b2E3e4YzbnotW_Rgjf1cisshCAPxNwzA20ZIzwOeWjYJjeKO1LoXeern7Pej6dIZTYiccnf4dn5VYBFMMM_vwlcrgRAyL7aKHuUDxkoATJFAUbWjh8A1hJKo_Z7T25M7ZelJ4sYJQcoQ3fumjyr2vG63ej7PKV7fP-th9_rcIep5O_GQafulv_mPWFKHrqsIMYXo2II; expires=Sat, 26-Jun-2027 17:36:49 GMT; path=/; domain=.google.com; HttpOnly",
+                "Alt-Svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+                "Transfer-Encoding": "chunked"
+              },
+              "body_preview": "<!doctype html><html itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"id\"><head><meta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"><meta content=\"/images/branding/googleg/1x/googleg_standard_color_128dp.png\" itemprop=\"image\"><title>Google</title><script nonce=\"hKOt3Y_7aObe3CrTsfA-hQ\">(function(){var _g={kEI:'sakua5HmL7ObhvcP3OLnoAo',kEXPI:'0,203117,4122138,9708,344796,5532818,1552,387,243,100,204,5989770,136,30819158,25446234,176144,200568,33266,23867,2,85597,34514,3026,15",
+              "url": "https://www.google.com/"
+            }
+          }
+        },
+        {
+          "label": "Full vulnerability scan (all plugins): {\"findings\": 28, \"open_ports\": 2, \"risk_score\": 30.7, \"severity_counts\": {\"Critical\": 0, \"High\": 0, \"Medium\": 4, \"Low\": 7, \"Info\": 17, \"None\": 0}}",
+          "data": {
+            "tool": "scan_host",
+            "result": {
+              "findings": 28,
+              "open_ports": 2,
+              "risk_score": 30.7,
+              "severity_counts": {
+                "Critical": 0,
+                "High": 0,
+                "Medium": 4,
+                "Low": 7,
+                "Info": 17,
+                "None": 0
+              }
+            }
+          }
+        },
+        {
+          "label": "Port scan and service detection: {\"open_ports\": [80, 443], \"count\": 2}",
+          "data": {
+            "tool": "port_scan",
+            "result": {
+              "open_ports": [
+                80,
+                443
+              ],
+              "count": 2
+            }
+          }
+        },
+        {
+          "label": "DNS resolution and reconnaissance: {\"addresses\": [\"142.251.10.100\", \"142.251.10.101\", \"142.251.10.102\", \"142.251.10.113\", \"142.251.10.138\", \"142.251.10.139\"], \"count\": 6}",
+          "data": {
+            "tool": "dns_lookup",
+            "result": {
+              "addresses": [
+                "142.251.10.100",
+                "142.251.10.101",
+                "142.251.10.102",
+                "142.251.10.113",
+                "142.251.10.138",
+                "142.251.10.139"
+              ],
+              "count": 6
+            }
+          }
+        }
+      ]
+    }
+  },
+  "plugin_count": 28,
+  "findings": [
+    {
+      "id": "543f8ae5",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Medium",
+      "title": "Missing Content-Security-Policy",
+      "description": "CSP mitigates XSS and data injection attacks.",
+      "solution": "Add a Content-Security-Policy header with appropriate directives.",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 8.9,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:R/VC:H/VI:H/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "content-security-policy",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "05721a35",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Medium",
+      "title": "Missing HSTS header",
+      "description": "Strict-Transport-Security forces HTTPS connections.",
+      "solution": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "strict-transport-security",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "6f835a1a",
+      "plugin_id": "html-meta",
+      "plugin_name": "HTML Meta & Page Analysis",
+      "category": "web",
+      "severity": "Medium",
+      "title": "Mixed content: 1 HTTP resource(s) on HTTPS page",
+      "description": "Page loads resources over HTTP while served via HTTPS. This causes browser warnings and potential man-in-the-middle issues.",
+      "solution": "Update resource URLs to use HTTPS or protocol-relative URLs.",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "mixed_content_count": 1
+      },
+      "output": ""
+    },
+    {
+      "id": "8036a0c2",
+      "plugin_id": "redirect-http",
+      "plugin_name": "HTTP to HTTPS Redirect",
+      "category": "web",
+      "severity": "Medium",
+      "title": "No HTTP → HTTPS redirect",
+      "description": "HTTP request stayed on HTTP: http://www.google.com/",
+      "solution": "Configure server to redirect all HTTP traffic to HTTPS.",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "http_url": "http://www.google.com/"
+      },
+      "output": ""
+    },
+    {
+      "id": "baf18bcc",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Low",
+      "title": "Missing Referrer-Policy",
+      "description": "Controls referrer information sent with requests.",
+      "solution": "Add: Referrer-Policy: strict-origin-when-cross-origin",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "referrer-policy",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "de962ab8",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Low",
+      "title": "Missing X-Content-Type-Options",
+      "description": "Prevents MIME-type sniffing.",
+      "solution": "Add: X-Content-Type-Options: nosniff",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.3,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "x-content-type-options",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "03a176fc",
+      "plugin_id": "html-meta",
+      "plugin_name": "HTML Meta & Page Analysis",
+      "category": "web",
+      "severity": "Low",
+      "title": "Missing charset declaration",
+      "description": "No <meta charset> tag found.",
+      "solution": "Add: <meta charset=\"utf-8\">",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.2,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {},
+      "output": ""
+    },
+    {
+      "id": "df281fdc",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Low",
+      "title": "Path exists: /crossdomain.xml (HTTP 200)",
+      "description": "/crossdomain.xml returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/crossdomain.xml",
+      "evidence": {
+        "path": "/crossdomain.xml",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "78cc3039",
+      "plugin_id": "json-error",
+      "plugin_name": "Verbose Error Messages",
+      "category": "api",
+      "severity": "Low",
+      "title": "Verbose error at /api/nonexistent (HTTP 404)",
+      "description": "Error page contains stack trace or verbose output.",
+      "solution": "Return generic error messages in production.",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.2,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://google.com/api/nonexistent",
+      "evidence": {
+        "path": "/api/nonexistent",
+        "pattern": "at .+\\(.+:\\d+\\)"
+      },
+      "output": ""
+    },
+    {
+      "id": "21d6e9bc",
+      "plugin_id": "json-error",
+      "plugin_name": "Verbose Error Messages",
+      "category": "api",
+      "severity": "Low",
+      "title": "Verbose error at /api/v1/nonexistent (HTTP 404)",
+      "description": "Error page contains stack trace or verbose output.",
+      "solution": "Return generic error messages in production.",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.2,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://google.com/api/v1/nonexistent",
+      "evidence": {
+        "path": "/api/v1/nonexistent",
+        "pattern": "at .+\\(.+:\\d+\\)"
+      },
+      "output": ""
+    },
+    {
+      "id": "140c2ca3",
+      "plugin_id": "json-error",
+      "plugin_name": "Verbose Error Messages",
+      "category": "api",
+      "severity": "Low",
+      "title": "Verbose error at /nonexistent-page (HTTP 404)",
+      "description": "Error page contains stack trace or verbose output.",
+      "solution": "Return generic error messages in production.",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 4.2,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://google.com/nonexistent-page",
+      "evidence": {
+        "path": "/nonexistent-page",
+        "pattern": "at .+\\(.+:\\d+\\)"
+      },
+      "output": ""
+    },
+    {
+      "id": "f1aaf7aa",
+      "plugin_id": "api-endpoints",
+      "plugin_name": "API Endpoint Discovery",
+      "category": "api",
+      "severity": "Info",
+      "title": "API documentation at /docs",
+      "description": "API docs accessible at /docs.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S-1389388926:1798220205758000",
+      "evidence": {
+        "path": "/docs"
+      },
+      "output": ""
+    },
+    {
+      "id": "59d9d243",
+      "plugin_id": "dns-info",
+      "plugin_name": "DNS Resolution & Records",
+      "category": "dns",
+      "severity": "Info",
+      "title": "DNS resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139",
+      "description": "google.com resolves to 6 address(es).",
+      "solution": "",
+      "references": [
+        "https://developers.cloudflare.com/dns/"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "addresses": [
+          "142.251.10.100",
+          "142.251.10.101",
+          "142.251.10.102",
+          "142.251.10.113",
+          "142.251.10.138",
+          "142.251.10.139"
+        ]
+      },
+      "output": ""
+    },
+    {
+      "id": "3bec1501",
+      "plugin_id": "favicon-hash",
+      "plugin_name": "Favicon Fingerprint",
+      "category": "web",
+      "severity": "Info",
+      "title": "Favicon found",
+      "description": "Favicon at /favicon.ico (hash: 3798651587).",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/favicon.ico",
+      "evidence": {
+        "hash_unsigned": 3798651587,
+        "hash_signed": -496315709
+      },
+      "output": ""
+    },
+    {
+      "id": "5c132f75",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Info",
+      "title": "Missing Permissions-Policy",
+      "description": "Controls browser features (camera, microphone, geolocation, etc.).",
+      "solution": "Add: Permissions-Policy: geolocation=(), camera=()",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "header": "permissions-policy",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "da0699bf",
+      "plugin_id": "html-meta",
+      "plugin_name": "HTML Meta & Page Analysis",
+      "category": "web",
+      "severity": "Info",
+      "title": "Missing viewport meta tag",
+      "description": "No viewport meta tag — page may not be mobile-optimized.",
+      "solution": "Add: <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {},
+      "output": ""
+    },
+    {
+      "id": "b2ff20f8",
+      "plugin_id": "nmap-scan",
+      "plugin_name": "Nmap Port & Service Scanner",
+      "category": "network",
+      "severity": "Info",
+      "title": "Nmap not available",
+      "description": "nmap binary not found. Install nmap for deeper scanning.",
+      "solution": "Install nmap: https://nmap.org/download.html",
+      "references": [
+        "https://nmap.org/book/man.html"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {},
+      "output": ""
+    },
+    {
+      "id": "c3b86c20",
+      "plugin_id": "auth-scan",
+      "plugin_name": "Authenticated Scan",
+      "category": "web",
+      "severity": "Info",
+      "title": "No login form found",
+      "description": "No login form detected on the target. Authenticated scan skipped.",
+      "solution": "Provide login_url in auth config if the form is on another page.",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {},
+      "output": ""
+    },
+    {
+      "id": "7d06959d",
+      "plugin_id": "port-scan",
+      "plugin_name": "Port Scanner",
+      "category": "network",
+      "severity": "Info",
+      "title": "Open ports discovered: 80, 443",
+      "description": "Found 2 open ports.",
+      "solution": "",
+      "references": [
+        "https://en.wikipedia.org/wiki/Port_scan"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "open_ports": [
+          {
+            "port": 80,
+            "service": "HTTP",
+            "banner": ""
+          },
+          {
+            "port": 443,
+            "service": "HTTPS",
+            "banner": ""
+          }
+        ]
+      },
+      "output": ""
+    },
+    {
+      "id": "6508cf0d",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Info",
+      "title": "Path exists: /favicon.ico (HTTP 200)",
+      "description": "/favicon.ico returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/favicon.ico",
+      "evidence": {
+        "path": "/favicon.ico",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "9ccaa772",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Info",
+      "title": "Path exists: /health (HTTP 200)",
+      "description": "/health returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://health.google/",
+      "evidence": {
+        "path": "/health",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "2c34b490",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Info",
+      "title": "Path exists: /robots.txt (HTTP 200)",
+      "description": "/robots.txt returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/robots.txt",
+      "evidence": {
+        "path": "/robots.txt",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "13ad8d14",
+      "plugin_id": "common-paths",
+      "plugin_name": "Common Path Probing",
+      "category": "web",
+      "severity": "Info",
+      "title": "Path exists: /sitemap.xml (HTTP 200)",
+      "description": "/sitemap.xml returns HTTP 200.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/sitemap.xml",
+      "evidence": {
+        "path": "/sitemap.xml",
+        "status": 200
+      },
+      "output": ""
+    },
+    {
+      "id": "5e1af20c",
+      "plugin_id": "reverse-dns",
+      "plugin_name": "Reverse DNS Lookup",
+      "category": "dns",
+      "severity": "Info",
+      "title": "Reverse DNS: 142.251.10.100 → sd-in-f100.1e100.net",
+      "description": "PTR record for 142.251.10.100 is sd-in-f100.1e100.net.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "ip": "142.251.10.100",
+        "ptr": "sd-in-f100.1e100.net"
+      },
+      "output": ""
+    },
+    {
+      "id": "eb0686fd",
+      "plugin_id": "reverse-dns",
+      "plugin_name": "Reverse DNS Lookup",
+      "category": "dns",
+      "severity": "Info",
+      "title": "Reverse DNS: 142.251.10.101 → sd-in-f101.1e100.net",
+      "description": "PTR record for 142.251.10.101 is sd-in-f101.1e100.net.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "ip": "142.251.10.101",
+        "ptr": "sd-in-f101.1e100.net"
+      },
+      "output": ""
+    },
+    {
+      "id": "575efdb9",
+      "plugin_id": "reverse-dns",
+      "plugin_name": "Reverse DNS Lookup",
+      "category": "dns",
+      "severity": "Info",
+      "title": "Reverse DNS: 142.251.10.102 → sd-in-f102.1e100.net",
+      "description": "PTR record for 142.251.10.102 is sd-in-f102.1e100.net.",
+      "solution": "",
+      "references": [],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": null,
+      "evidence": {
+        "ip": "142.251.10.102",
+        "ptr": "sd-in-f102.1e100.net"
+      },
+      "output": ""
+    },
+    {
+      "id": "6400726b",
+      "plugin_id": "http-headers",
+      "plugin_name": "HTTP Security Headers",
+      "category": "web",
+      "severity": "Info",
+      "title": "Server header discloses: gws",
+      "description": "Server header reveals software version.",
+      "solution": "Consider removing or obfuscating the Server header.",
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": null,
+      "url": "https://www.google.com/",
+      "evidence": {
+        "server": "gws"
+      },
+      "output": ""
+    },
+    {
+      "id": "4574212e",
+      "plugin_id": "tls-check",
+      "plugin_name": "TLS/SSL Certificate & Configuration Check",
+      "category": "tls",
+      "severity": "Info",
+      "title": "TLS version: TLSv1.3",
+      "description": "Server uses TLSv1.3.",
+      "solution": "",
+      "references": [
+        "https://ssl-config.mozilla.org/"
+      ],
+      "cve_ids": [
+        "CVE-2021-3450",
+        "CVE-2021-23017"
+      ],
+      "cvss_score": 0.0,
+      "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N",
+      "cvss_vector": "",
+      "cvss_v3_score": null,
+      "cvss_v3_vector": "",
+      "host": "google.com",
+      "port": 443,
+      "url": null,
+      "evidence": {
+        "tls_version": "TLSv1.3"
+      },
+      "output": ""
+    }
+  ]
+}

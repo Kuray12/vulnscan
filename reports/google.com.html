@@ -1,0 +1,4320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan Insights — google.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   SCAN INSIGHTS — Clean professional dashboard
+   Based on Nessus-style reference design
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #f5f6f8;
+  --bg-white: #ffffff;
+  --sidebar-bg: #1a2332;
+  --sidebar-hover: #243044;
+  --sidebar-active: #2d3d54;
+
+  --text: #1a2332;
+  --text-secondary: #5a6577;
+  --text-muted: #8b95a7;
+
+  --border: #e2e5ea;
+  --border-light: #eef0f3;
+
+  /* Severity colors */
+  --critical: #e5484d;
+  --critical-bg: #fde8e8;
+  --high: #f76b15;
+  --high-bg: #fef0e6;
+  --medium: #ffb224;
+  --medium-bg: #fff8e6;
+  --low: #3b82f6;
+  --low-bg: #ebf2ff;
+  --info: #6b7280;
+  --info-bg: #f3f4f6;
+
+  --accent: #0d9488;
+  --accent-hover: #0f766e;
+
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════════════════════════ */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR
+   ═══════════════════════════════════════════════════════════════ */
+.sidebar {
+  width: 240px;
+  background: var(--sidebar-bg);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-brand .brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-brand .brand-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #0d9488, #14b8a6);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-brand .brand-icon svg {
+  width: 20px;
+  height: 20px;
+  color: white;
+}
+
+.sidebar-brand .brand-text {
+  color: white;
+}
+
+.sidebar-brand .brand-text .name {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.sidebar-brand .brand-text .sub {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sidebar-nav {
+  padding: 12px 0;
+  flex: 1;
+}
+
+.nav-group-label {
+  padding: 8px 20px 6px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.35);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  color: rgba(255,255,255,0.7);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-item:hover {
+  background: var(--sidebar-hover);
+  color: white;
+}
+
+.nav-item.active {
+  background: var(--sidebar-active);
+  color: white;
+}
+
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.nav-item.active svg {
+  opacity: 1;
+}
+
+.nav-item .nav-count {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.08);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.nav-item.active .nav-count {
+  background: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8);
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.3);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN
+   ═══════════════════════════════════════════════════════════════ */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOP BAR
+   ═══════════════════════════════════════════════════════════════ */
+.topbar {
+  background: var(--bg-white);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar .file-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.topbar .file-badge:hover {
+  border-color: var(--accent);
+}
+
+.topbar .file-badge svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+
+.topbar .stats-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.topbar .stats-inline .stat-num {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.topbar .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-primary svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+
+.btn-icon:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONTENT
+   ═══════════════════════════════════════════════════════════════ */
+.content {
+  padding: 24px;
+  flex: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   KPI CARDS ROW
+   ═══════════════════════════════════════════════════════════════ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.kpi-card .kpi-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kpi-card .kpi-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.kpi-card .kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.kpi-card .kpi-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.kpi-card .kpi-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.kpi-card .kpi-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.kpi-card.critical .kpi-dot { background: var(--critical); }
+.kpi-card.critical .kpi-value { color: var(--critical); }
+.kpi-card.critical .kpi-bar { background: var(--critical); }
+
+.kpi-card.high .kpi-dot { background: var(--high); }
+.kpi-card.high .kpi-value { color: var(--high); }
+.kpi-card.high .kpi-bar { background: var(--high); }
+
+.kpi-card.medium .kpi-dot { background: var(--medium); }
+.kpi-card.medium .kpi-value { color: var(--medium); }
+.kpi-card.medium .kpi-bar { background: var(--medium); }
+
+.kpi-card.low .kpi-dot { background: var(--low); }
+.kpi-card.low .kpi-value { color: var(--low); }
+.kpi-card.low .kpi-bar { background: var(--low); }
+
+.kpi-card.info .kpi-dot { background: var(--info); }
+.kpi-card.info .kpi-value { color: var(--info); }
+.kpi-card.info .kpi-bar { background: var(--info); }
+
+.kpi-card.total .kpi-dot { background: var(--accent); }
+.kpi-card.total .kpi-value { color: var(--accent); }
+.kpi-card.total .kpi-bar { background: var(--accent); }
+
+/* ═══════════════════════════════════════════════════════════════
+   PANELS (white cards)
+   ═══════════════════════════════════════════════════════════════ */
+.panel {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.panel-header .panel-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.panel-header .panel-link {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.panel-header .panel-link:hover {
+  color: var(--accent-hover);
+}
+
+.panel-body {
+  padding: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOP VULNERABILITIES TABLE
+   ═══════════════════════════════════════════════════════════════ */
+.vuln-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.vuln-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg);
+}
+
+.vuln-table td {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.vuln-table tr:last-child td {
+  border-bottom: none;
+}
+
+.vuln-table tr:hover td {
+  background: #fafbfc;
+}
+
+/* Severity badge pill */
+.sev-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sev-pill.critical { background: var(--critical-bg); color: var(--critical); }
+.sev-pill.high { background: var(--high-bg); color: var(--high); }
+.sev-pill.medium { background: var(--medium-bg); color: var(--medium); }
+.sev-pill.low { background: var(--low-bg); color: var(--low); }
+.sev-pill.info { background: var(--info-bg); color: var(--info); }
+
+.vuln-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.vuln-cvss {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.vuln-cvss .cvss-num {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vuln-hosts {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vuln-hosts .host-count {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.vuln-hosts .host-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Exploit badge */
+.exploit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.exploit-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TWO-COLUMN LAYOUT
+   ═══════════════════════════════════════════════════════════════ */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 1100px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MOST VULNERABLE HOSTS (stacked bars)
+   ═══════════════════════════════════════════════════════════════ */
+.host-list {
+  padding: 8px 0;
+}
+
+.host-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light);
+  transition: background 0.1s;
+}
+
+.host-row:last-child {
+  border-bottom: none;
+}
+
+.host-row:hover {
+  background: #fafbfc;
+}
+
+.host-info {
+  min-width: 160px;
+}
+
+.host-info .host-ip {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+.host-info .host-name {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.host-bar-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.host-bar {
+  flex: 1;
+  height: 28px;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border-light);
+}
+
+.host-bar .bar-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: white;
+  min-width: 24px;
+  transition: filter 0.15s;
+}
+
+.host-bar .bar-segment:hover {
+  filter: brightness(1.1);
+}
+
+.host-bar .bar-critical { background: var(--critical); }
+.host-bar .bar-high { background: var(--high); }
+.host-bar .bar-medium { background: var(--medium); }
+.host-bar .bar-low { background: var(--low); }
+
+.host-total {
+  font-weight: 800;
+  font-size: 1rem;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FINDINGS BY FAMILY (stacked bars)
+   ═══════════════════════════════════════════════════════════════ */
+.family-list {
+  padding: 8px 0;
+}
+
+.family-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.family-row:last-child {
+  border-bottom: none;
+}
+
+.family-name {
+  min-width: 140px;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.family-bar-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.family-bar {
+  flex: 1;
+  height: 24px;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border-light);
+}
+
+.family-bar .bar-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: white;
+  min-width: 20px;
+}
+
+.family-bar .bar-critical { background: var(--critical); }
+.family-bar .bar-high { background: var(--high); }
+.family-bar .bar-medium { background: var(--medium); }
+.family-bar .bar-low { background: var(--low); }
+.family-bar .bar-info { background: var(--info); }
+
+.family-total {
+  font-weight: 800;
+  font-size: 0.95rem;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ALL FINDINGS TABLE (detail view)
+   ═══════════════════════════════════════════════════════════════ */
+.findings-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.findings-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+}
+
+.findings-table td {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+  font-size: 0.88rem;
+}
+
+.findings-table tr:last-child td {
+  border-bottom: none;
+}
+
+.findings-table tr.finding-row {
+  cursor: pointer;
+  transition: background 0.1s;
+  position: relative;
+}
+
+.findings-table tr.finding-row:hover td {
+  background: #f0f7f6;
+}
+
+.findings-table tr.finding-row td:first-child::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid var(--text-muted);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 0.2s;
+}
+
+.findings-table tr.finding-row.open td:first-child::before {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.finding-detail {
+  display: none;
+}
+
+.finding-detail.open {
+  display: table-row;
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.finding-detail td {
+  background: var(--bg);
+  padding: 16px 20px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 800px) {
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+.detail-block h4 {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.detail-block p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.detail-block .solution {
+  color: var(--accent);
+}
+
+.cvss-box {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.cvss-box .cvss-score {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.cvss-box .cvss-vector {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+  font-family: 'SF Mono', 'Consolas', monospace;
+}
+
+.evidence-pre {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 0.75rem;
+  font-family: 'SF Mono', 'Consolas', monospace;
+  color: var(--text-secondary);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 180px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FILTER BAR
+   ═══════════════════════════════════════════════════════════════ */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-white);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.filter-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.search-input {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  width: 220px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PORTS TABLE
+   ═══════════════════════════════════════════════════════════════ */
+.ports-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ports-table th {
+  text-align: left;
+  padding: 10px 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.ports-table td {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.88rem;
+}
+
+.ports-table .port-num {
+  font-weight: 700;
+  color: var(--accent);
+  font-family: 'SF Mono', monospace;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════════ */
+.report-footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .content { padding: 16px; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Hidden by filter */
+.hidden-by-filter { display: none !important; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VIEW SECTIONS (Topology, Compare, Trends, Projects, Export)
+   ═══════════════════════════════════════════════════════════════ */
+.view-section {
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Topology ── */
+.topology-graph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+.topo-center {
+  display: flex;
+  justify-content: center;
+}
+
+.topo-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 24px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--bg-white);
+  transition: all 0.2s;
+  min-width: 140px;
+}
+
+.topo-host {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(13,148,136,0.05), rgba(13,148,136,0.02));
+}
+
+.topo-host svg {
+  color: var(--accent);
+}
+
+.topo-service {
+  border-color: var(--border);
+  padding: 12px 16px;
+  min-width: 110px;
+}
+
+.topo-service:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.topo-label {
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.topo-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topo-port {
+  font-family: 'SF Mono', monospace;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.topo-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  width: 100%;
+}
+
+.topo-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.topo-line {
+  width: 2px;
+  height: 24px;
+  background: var(--border);
+  position: relative;
+}
+
+.topo-line::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.topo-empty {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  padding: 24px;
+}
+
+/* ── Compare ── */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 800px) {
+  .compare-grid { grid-template-columns: 1fr; }
+}
+
+.compare-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--bg-white);
+}
+
+.compare-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.compare-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.compare-badge.current {
+  background: var(--accent);
+  color: white;
+}
+
+.compare-badge.previous {
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.compare-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.compare-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.compare-sev-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-width: 70px;
+}
+
+.compare-bar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--border-light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.compare-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.compare-count {
+  font-weight: 700;
+  font-size: 0.88rem;
+  min-width: 30px;
+  text-align: right;
+}
+
+.compare-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.compare-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.compare-empty p {
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+}
+
+/* ── Trends ── */
+.trends-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.trend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.trend-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  min-width: 70px;
+  color: var(--text-secondary);
+}
+
+.trend-bar-track {
+  flex: 1;
+  height: 24px;
+  background: var(--border-light);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.trend-bar {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.5s ease;
+  min-width: 4px;
+}
+
+.trend-value {
+  font-weight: 800;
+  font-size: 1rem;
+  min-width: 40px;
+  text-align: right;
+}
+
+.trends-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.trends-note svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/* ── Projects ── */
+.projects-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-white);
+  transition: all 0.15s;
+}
+
+.project-card:hover {
+  border-color: var(--accent);
+}
+
+.project-card.active-project {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, rgba(13,148,136,0.03), transparent);
+}
+
+.project-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--accent-bg, rgba(13,148,136,0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.project-info {
+  flex: 1;
+}
+
+.project-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.project-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.project-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.project-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.project-status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: white;
+  white-space: nowrap;
+}
+
+.projects-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.projects-note svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+/* ── Export ── */
+.export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.export-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-white);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+  font-family: var(--font);
+}
+
+.export-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.export-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.export-info {
+  flex: 1;
+}
+
+.export-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 2px;
+}
+
+.export-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PRINT
+   ═══════════════════════════════════════════════════════════════ */
+@media print {
+  .sidebar { display: none; }
+  .filter-row { display: none; }
+  .finding-detail { display: table-row !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ═══════════════════════════════════════════════════════════
+       SIDEBAR
+       ═══════════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-row">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="name">Scan Insights</div>
+          <div class="sub">for VulnScan</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showView('dashboard', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Dashboard
+      </a>
+
+      <div class="nav-group-label">Findings</div>
+      <a class="nav-item" onclick="showView('vulnerabilities', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        Vulnerabilities
+        <span class="nav-count">28</span>
+      </a>
+      <a class="nav-item" onclick="showView('hosts', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        Hosts
+        <span class="nav-count">1</span>
+      </a>
+      <a class="nav-item" onclick="showView('services', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+        </svg>
+        Services
+        <span class="nav-count">0</span>
+      </a>
+
+      <div class="nav-group-label">Network</div>
+      <a class="nav-item" onclick="showView('topology', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/>
+          <line x1="12" y1="8" x2="5" y2="16"/><line x1="12" y1="8" x2="19" y2="16"/>
+        </svg>
+        Topology
+      </a>
+
+      <div class="nav-group-label">Overtime</div>
+      <a class="nav-item" onclick="showView('compare', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Compare
+      </a>
+      <a class="nav-item" onclick="showView('trends', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+        </svg>
+        Trends
+      </a>
+
+      <div class="nav-group-label">Files</div>
+      <a class="nav-item" onclick="showView('projects', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        Projects
+      </a>
+      <a class="nav-item" onclick="showView('export', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      Built by <strong>VulnScan</strong><br>
+      v1.0.0 · CVSS v4.0
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MAIN
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="file-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        1 file open
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </div>
+
+      <div class="stats-inline">
+        <span><span class="stat-num">1</span> hosts</span>
+        <span style="color:var(--border)">·</span>
+        <span><span class="stat-num">28</span> findings</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" onclick="window.print()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- ═══════════════════════════════════════════════════════
+           KPI CARDS
+           ═══════════════════════════════════════════════════════ -->
+      <div class="kpi-row">
+        <div class="kpi-card critical">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Critical</span>
+          </div>
+          <div class="kpi-value">0</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card high">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">High</span>
+          </div>
+          <div class="kpi-value">0</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card medium">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Medium</span>
+          </div>
+          <div class="kpi-value">4</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card low">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Low</span>
+          </div>
+          <div class="kpi-value">7</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card info">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Info</span>
+          </div>
+          <div class="kpi-value">17</div>
+          <div class="kpi-sub">on 1 host</div>
+          <div class="kpi-bar"></div>
+        </div>
+
+        <div class="kpi-card total">
+          <div class="kpi-header">
+            <span class="kpi-dot"></span>
+            <span class="kpi-label">Total</span>
+          </div>
+          <div class="kpi-value">28</div>
+          <div class="kpi-sub">risk score 30.7</div>
+          <div class="kpi-bar"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           TOP VULNERABILITIES
+           ═══════════════════════════════════════════════════════ -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Top vulnerabilities</h2>
+          <span class="panel-hint">Critical first, then by CVSS score</span>
+          <a class="panel-link" onclick="showView('vulnerabilities', null)">Show all 28 findings →</a>
+        </div>
+        <div class="panel-body">
+          <table class="vuln-table">
+            <thead>
+              <tr>
+                <th style="width:100px">Severity</th>
+                <th>Vulnerability</th>
+                <th style="width:100px">CVSS</th>
+                <th style="width:80px;text-align:right">Hosts</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill medium">Medium</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Missing Content-Security-Policy</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">8.9</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill medium">Medium</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Missing HSTS header</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">4.3</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill medium">Medium</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Mixed content: 1 HTTP resource(s) on HTTPS page</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">4.3</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill medium">Medium</span>
+                </td>
+                <td>
+                  <div class="vuln-title">No HTTP → HTTPS redirect</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">4.3</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Missing Referrer-Policy</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">4.3</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Missing X-Content-Type-Options</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">4.3</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Missing charset declaration</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">4.2</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Path exists: /crossdomain.xml (HTTP 200)</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">0.0</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Verbose error at /api/nonexistent (HTTP 404)</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">4.2</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+              <tr>
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="vuln-title">Verbose error at /api/v1/nonexistent (HTTP 404)</div>
+                  
+                  <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">
+                    CVE-2021-3450, CVE-2021-23017
+                  </div>
+                  
+                </td>
+                <td class="vuln-cvss">
+                  
+                  CVSS <span class="cvss-num">4.2</span>
+                  <span style="font-size:0.7rem;color:var(--text-muted)">v4</span>
+                  
+                </td>
+                <td class="vuln-hosts">
+                  <span class="host-count">1</span>
+                  <span class="host-label"> host</span>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           TWO COLUMN: Hosts + Families
+           ═══════════════════════════════════════════════════════ -->
+      <div class="two-col">
+
+        <!-- Most vulnerable hosts -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Most vulnerable hosts</h2>
+            <a class="panel-link">Show all 1 hosts</a>
+          </div>
+          <div class="panel-body">
+            <div class="host-list">
+              
+              <div class="host-row">
+                <div class="host-info">
+                  <div class="host-ip">google.com</div>
+                  <div class="host-name">scan target</div>
+                </div>
+                <div class="host-bar-container">
+                  <div class="host-bar">
+                    
+                    
+                    
+                    
+                    
+                    
+                      
+                      
+                      
+                      <div class="bar-segment bar-medium" style="flex:4" title="Medium: 4">4</div>
+                      
+                      
+                      <div class="bar-segment bar-low" style="flex:7" title="Low: 7">7</div>
+                      
+                    
+                  </div>
+                  <div class="host-total">11</div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+
+        <!-- Findings by family -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Findings by family</h2>
+          </div>
+          <div class="panel-body">
+            <div class="family-list">
+              
+              <div class="family-row">
+                <div class="family-name">Web Servers</div>
+                <div class="family-bar-container">
+                  <div class="family-bar">
+                    
+                    
+                    
+                    
+                    
+                      
+                      
+                    
+                      
+                      
+                    
+                      
+                      
+                    
+                      
+                      
+                    
+                      
+                    
+                      
+                    
+                    
+                    
+                    
+                    <div class="bar-segment bar-medium" style="flex:2" title="Medium: 2">2</div>
+                    
+                    
+                    <div class="bar-segment bar-low" style="flex:2" title="Low: 2">2</div>
+                    
+                    
+                  </div>
+                  <div class="family-total">6</div>
+                </div>
+              </div>
+              
+              <div class="family-row">
+                <div class="family-name">Web Applications</div>
+                <div class="family-bar-container">
+                  <div class="family-bar">
+                    
+                    
+                    
+                    
+                    
+                      
+                      
+                    
+                      
+                      
+                    
+                      
+                      
+                    
+                      
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                    
+                    
+                    
+                    <div class="bar-segment bar-medium" style="flex:2" title="Medium: 2">2</div>
+                    
+                    
+                    <div class="bar-segment bar-low" style="flex:2" title="Low: 2">2</div>
+                    
+                    
+                  </div>
+                  <div class="family-total">10</div>
+                </div>
+              </div>
+              
+              <div class="family-row">
+                <div class="family-name">APIs</div>
+                <div class="family-bar-container">
+                  <div class="family-bar">
+                    
+                    
+                    
+                    
+                    
+                      
+                      
+                    
+                      
+                      
+                    
+                      
+                      
+                    
+                      
+                    
+                    
+                    
+                    
+                    
+                    <div class="bar-segment bar-low" style="flex:3" title="Low: 3">3</div>
+                    
+                    
+                  </div>
+                  <div class="family-total">4</div>
+                </div>
+              </div>
+              
+              <div class="family-row">
+                <div class="family-name">DNS</div>
+                <div class="family-bar-container">
+                  <div class="family-bar">
+                    
+                    
+                    
+                    
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                      
+                    
+                    
+                    
+                    
+                    
+                    
+                  </div>
+                  <div class="family-total">4</div>
+                </div>
+              </div>
+              
+              <div class="family-row">
+                <div class="family-name">Miscellaneous</div>
+                <div class="family-bar-container">
+                  <div class="family-bar">
+                    
+                    
+                    
+                    
+                    
+                      
+                    
+                    
+                    
+                    
+                    
+                    
+                  </div>
+                  <div class="family-total">1</div>
+                </div>
+              </div>
+              
+              <div class="family-row">
+                <div class="family-name">Port scanners</div>
+                <div class="family-bar-container">
+                  <div class="family-bar">
+                    
+                    
+                    
+                    
+                    
+                      
+                    
+                      
+                    
+                    
+                    
+                    
+                    
+                    
+                  </div>
+                  <div class="family-total">2</div>
+                </div>
+              </div>
+              
+              <div class="family-row">
+                <div class="family-name">SSL/TLS</div>
+                <div class="family-bar-container">
+                  <div class="family-bar">
+                    
+                    
+                    
+                    
+                    
+                      
+                    
+                    
+                    
+                    
+                    
+                    
+                  </div>
+                  <div class="family-total">1</div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           ALL FINDINGS (detail table)
+           ═══════════════════════════════════════════════════════ -->
+      <div class="panel" id="all-findings">
+        <div class="panel-header">
+          <h2>All findings</h2>
+          <span class="panel-hint">28 total — click any row to expand details</span>
+        </div>
+        <div class="panel-body">
+
+          <!-- Filter row -->
+          <div class="filter-row" style="padding:16px 20px;border-bottom:1px solid var(--border-light)">
+            <button class="filter-chip active" data-filter="all" onclick="filterFindings('all')">All</button>
+            
+            
+            <button class="filter-chip" data-filter="Critical" onclick="filterFindings('Critical')">
+              Critical (0)
+            </button>
+            
+            
+            <button class="filter-chip" data-filter="High" onclick="filterFindings('High')">
+              High (0)
+            </button>
+            
+            
+            <button class="filter-chip" data-filter="Medium" onclick="filterFindings('Medium')">
+              Medium (4)
+            </button>
+            
+            
+            <button class="filter-chip" data-filter="Low" onclick="filterFindings('Low')">
+              Low (7)
+            </button>
+            
+            
+            <button class="filter-chip" data-filter="Info" onclick="filterFindings('Info')">
+              Info (17)
+            </button>
+            
+            <input type="text" class="search-input" id="searchInput" placeholder="Search findings..." oninput="filterFindings(currentFilter)">
+          </div>
+
+          <table class="findings-table">
+            <thead>
+              <tr>
+                <th style="width:100px">Severity</th>
+                <th style="width:180px">Plugin</th>
+                <th>Finding</th>
+                <th style="width:80px">CVSS</th>
+                <th style="width:60px">Port</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr class="finding-row" data-sev="Medium" data-title="missing content-security-policy"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill medium">Medium</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTTP Security Headers</div>
+                  <div class="finding-plugin">http-headers</div>
+                </td>
+                <td class="finding-title">Missing Content-Security-Policy</td>
+                <td style="font-weight:700">
+                  8.9
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Medium" data-title="missing content-security-policy">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>CSP mitigates XSS and data injection attacks.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Add a Content-Security-Policy header with appropriate directives.</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                        
+                        <a href="https://owasp.org/www-project-secure-headers/" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://owasp.org/www-project-secure-headers/</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--medium)">8.9 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "header": "content-security-policy",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Medium" data-title="missing hsts header"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill medium">Medium</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTTP Security Headers</div>
+                  <div class="finding-plugin">http-headers</div>
+                </td>
+                <td class="finding-title">Missing HSTS header</td>
+                <td style="font-weight:700">
+                  4.3
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Medium" data-title="missing hsts header">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Strict-Transport-Security forces HTTPS connections.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Add: Strict-Transport-Security: max-age=31536000; includeSubDomains</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                        
+                        <a href="https://owasp.org/www-project-secure-headers/" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://owasp.org/www-project-secure-headers/</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--medium)">4.3 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "header": "strict-transport-security",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Medium" data-title="mixed content: 1 http resource(s) on https page"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill medium">Medium</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTML Meta &amp; Page Analysis</div>
+                  <div class="finding-plugin">html-meta</div>
+                </td>
+                <td class="finding-title">Mixed content: 1 HTTP resource(s) on HTTPS page</td>
+                <td style="font-weight:700">
+                  4.3
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Medium" data-title="mixed content: 1 http resource(s) on https page">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Page loads resources over HTTP while served via HTTPS. This causes browser warnings and potential man-in-the-middle issues.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Update resource URLs to use HTTPS or protocol-relative URLs.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--medium)">4.3 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "mixed_content_count": 1
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Medium" data-title="no http → https redirect"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill medium">Medium</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTTP to HTTPS Redirect</div>
+                  <div class="finding-plugin">redirect-http</div>
+                </td>
+                <td class="finding-title">No HTTP → HTTPS redirect</td>
+                <td style="font-weight:700">
+                  4.3
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Medium" data-title="no http → https redirect">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>HTTP request stayed on HTTP: http://www.google.com/</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Configure server to redirect all HTTP traffic to HTTPS.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--medium)">4.3 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "http_url": "http://www.google.com/"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="missing referrer-policy"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTTP Security Headers</div>
+                  <div class="finding-plugin">http-headers</div>
+                </td>
+                <td class="finding-title">Missing Referrer-Policy</td>
+                <td style="font-weight:700">
+                  4.3
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Low" data-title="missing referrer-policy">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Controls referrer information sent with requests.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Add: Referrer-Policy: strict-origin-when-cross-origin</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                        
+                        <a href="https://owasp.org/www-project-secure-headers/" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://owasp.org/www-project-secure-headers/</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--low)">4.3 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "header": "referrer-policy",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="missing x-content-type-options"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTTP Security Headers</div>
+                  <div class="finding-plugin">http-headers</div>
+                </td>
+                <td class="finding-title">Missing X-Content-Type-Options</td>
+                <td style="font-weight:700">
+                  4.3
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Low" data-title="missing x-content-type-options">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Prevents MIME-type sniffing.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Add: X-Content-Type-Options: nosniff</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                        
+                        <a href="https://owasp.org/www-project-secure-headers/" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://owasp.org/www-project-secure-headers/</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--low)">4.3 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "header": "x-content-type-options",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="missing charset declaration"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTML Meta &amp; Page Analysis</div>
+                  <div class="finding-plugin">html-meta</div>
+                </td>
+                <td class="finding-title">Missing charset declaration</td>
+                <td style="font-weight:700">
+                  4.2
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Low" data-title="missing charset declaration">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>No &lt;meta charset&gt; tag found.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Add: &lt;meta charset=&#34;utf-8&#34;&gt;</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--low)">4.2 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="path exists: /crossdomain.xml (http 200)"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Common Path Probing</div>
+                  <div class="finding-plugin">common-paths</div>
+                </td>
+                <td class="finding-title">Path exists: /crossdomain.xml (HTTP 200)</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Low" data-title="path exists: /crossdomain.xml (http 200)">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/crossdomain.xml returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--low)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/crossdomain.xml",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/crossdomain.xml" target="_blank" style="color:var(--accent)">https://www.google.com/crossdomain.xml</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="verbose error at /api/nonexistent (http 404)"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Verbose Error Messages</div>
+                  <div class="finding-plugin">json-error</div>
+                </td>
+                <td class="finding-title">Verbose error at /api/nonexistent (HTTP 404)</td>
+                <td style="font-weight:700">
+                  4.2
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Low" data-title="verbose error at /api/nonexistent (http 404)">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Error page contains stack trace or verbose output.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Return generic error messages in production.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--low)">4.2 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/api/nonexistent",
+  "pattern": "at .+\\(.+:\\d+\\)"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://google.com/api/nonexistent" target="_blank" style="color:var(--accent)">https://google.com/api/nonexistent</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="verbose error at /api/v1/nonexistent (http 404)"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Verbose Error Messages</div>
+                  <div class="finding-plugin">json-error</div>
+                </td>
+                <td class="finding-title">Verbose error at /api/v1/nonexistent (HTTP 404)</td>
+                <td style="font-weight:700">
+                  4.2
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Low" data-title="verbose error at /api/v1/nonexistent (http 404)">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Error page contains stack trace or verbose output.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Return generic error messages in production.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--low)">4.2 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/api/v1/nonexistent",
+  "pattern": "at .+\\(.+:\\d+\\)"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://google.com/api/v1/nonexistent" target="_blank" style="color:var(--accent)">https://google.com/api/v1/nonexistent</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Low" data-title="verbose error at /nonexistent-page (http 404)"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill low">Low</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Verbose Error Messages</div>
+                  <div class="finding-plugin">json-error</div>
+                </td>
+                <td class="finding-title">Verbose error at /nonexistent-page (HTTP 404)</td>
+                <td style="font-weight:700">
+                  4.2
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Low" data-title="verbose error at /nonexistent-page (http 404)">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Error page contains stack trace or verbose output.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Return generic error messages in production.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--low)">4.2 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/nonexistent-page",
+  "pattern": "at .+\\(.+:\\d+\\)"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://google.com/nonexistent-page" target="_blank" style="color:var(--accent)">https://google.com/nonexistent-page</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="api documentation at /docs"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">API Endpoint Discovery</div>
+                  <div class="finding-plugin">api-endpoints</div>
+                </td>
+                <td class="finding-title">API documentation at /docs</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="api documentation at /docs">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>API docs accessible at /docs.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/docs"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&amp;emr=1&amp;followup=https://docs.google.com/&amp;osid=1&amp;passive=1209600&amp;flowName=WebLiteSignIn&amp;flowEntry=ServiceLogin&amp;dsh=S-1389388926:1798220205758000" target="_blank" style="color:var(--accent)">https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&amp;emr=1&amp;followup=https://docs.google.com/&amp;osid=1&amp;passive=1209600&amp;flowName=WebLiteSignIn&amp;flowEntry=ServiceLogin&amp;dsh=S-1389388926:1798220205758000</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="dns resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">DNS Resolution &amp; Records</div>
+                  <div class="finding-plugin">dns-info</div>
+                </td>
+                <td class="finding-title">DNS resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="dns resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>google.com resolves to 6 address(es).</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://developers.cloudflare.com/dns/" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://developers.cloudflare.com/dns/</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "addresses": [
+    "142.251.10.100",
+    "142.251.10.101",
+    "142.251.10.102",
+    "142.251.10.113",
+    "142.251.10.138",
+    "142.251.10.139"
+  ]
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="favicon found"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Favicon Fingerprint</div>
+                  <div class="finding-plugin">favicon-hash</div>
+                </td>
+                <td class="finding-title">Favicon found</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="favicon found">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Favicon at /favicon.ico (hash: 3798651587).</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "hash_signed": -496315709,
+  "hash_unsigned": 3798651587
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/favicon.ico" target="_blank" style="color:var(--accent)">https://www.google.com/favicon.ico</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="missing permissions-policy"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTTP Security Headers</div>
+                  <div class="finding-plugin">http-headers</div>
+                </td>
+                <td class="finding-title">Missing Permissions-Policy</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="missing permissions-policy">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Controls browser features (camera, microphone, geolocation, etc.).</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Add: Permissions-Policy: geolocation=(), camera=()</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                        
+                        <a href="https://owasp.org/www-project-secure-headers/" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://owasp.org/www-project-secure-headers/</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "header": "permissions-policy",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="missing viewport meta tag"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTML Meta &amp; Page Analysis</div>
+                  <div class="finding-plugin">html-meta</div>
+                </td>
+                <td class="finding-title">Missing viewport meta tag</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="missing viewport meta tag">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>No viewport meta tag — page may not be mobile-optimized.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Add: &lt;meta name=&#34;viewport&#34; content=&#34;width=device-width, initial-scale=1&#34;&gt;</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="nmap not available"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Nmap Port &amp; Service Scanner</div>
+                  <div class="finding-plugin">nmap-scan</div>
+                </td>
+                <td class="finding-title">Nmap not available</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="nmap not available">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>nmap binary not found. Install nmap for deeper scanning.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Install nmap: https://nmap.org/download.html</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://nmap.org/book/man.html" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://nmap.org/book/man.html</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="no login form found"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Authenticated Scan</div>
+                  <div class="finding-plugin">auth-scan</div>
+                </td>
+                <td class="finding-title">No login form found</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="no login form found">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>No login form detected on the target. Authenticated scan skipped.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Provide login_url in auth config if the form is on another page.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="open ports discovered: 80, 443"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Port Scanner</div>
+                  <div class="finding-plugin">port-scan</div>
+                </td>
+                <td class="finding-title">Open ports discovered: 80, 443</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="open ports discovered: 80, 443">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Found 2 open ports.</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://en.wikipedia.org/wiki/Port_scan" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://en.wikipedia.org/wiki/Port_scan</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "open_ports": [
+    {
+      "banner": "",
+      "port": 80,
+      "service": "HTTP"
+    },
+    {
+      "banner": "",
+      "port": 443,
+      "service": "HTTPS"
+    }
+  ]
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="path exists: /favicon.ico (http 200)"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Common Path Probing</div>
+                  <div class="finding-plugin">common-paths</div>
+                </td>
+                <td class="finding-title">Path exists: /favicon.ico (HTTP 200)</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="path exists: /favicon.ico (http 200)">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/favicon.ico returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/favicon.ico",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/favicon.ico" target="_blank" style="color:var(--accent)">https://www.google.com/favicon.ico</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="path exists: /health (http 200)"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Common Path Probing</div>
+                  <div class="finding-plugin">common-paths</div>
+                </td>
+                <td class="finding-title">Path exists: /health (HTTP 200)</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="path exists: /health (http 200)">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/health returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/health",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://health.google/" target="_blank" style="color:var(--accent)">https://health.google/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="path exists: /robots.txt (http 200)"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Common Path Probing</div>
+                  <div class="finding-plugin">common-paths</div>
+                </td>
+                <td class="finding-title">Path exists: /robots.txt (HTTP 200)</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="path exists: /robots.txt (http 200)">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/robots.txt returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/robots.txt",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/robots.txt" target="_blank" style="color:var(--accent)">https://www.google.com/robots.txt</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="path exists: /sitemap.xml (http 200)"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Common Path Probing</div>
+                  <div class="finding-plugin">common-paths</div>
+                </td>
+                <td class="finding-title">Path exists: /sitemap.xml (HTTP 200)</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="path exists: /sitemap.xml (http 200)">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>/sitemap.xml returns HTTP 200.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "path": "/sitemap.xml",
+  "status": 200
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/sitemap.xml" target="_blank" style="color:var(--accent)">https://www.google.com/sitemap.xml</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="reverse dns: 142.251.10.100 → sd-in-f100.1e100.net"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Reverse DNS Lookup</div>
+                  <div class="finding-plugin">reverse-dns</div>
+                </td>
+                <td class="finding-title">Reverse DNS: 142.251.10.100 → sd-in-f100.1e100.net</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="reverse dns: 142.251.10.100 → sd-in-f100.1e100.net">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>PTR record for 142.251.10.100 is sd-in-f100.1e100.net.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "ip": "142.251.10.100",
+  "ptr": "sd-in-f100.1e100.net"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="reverse dns: 142.251.10.101 → sd-in-f101.1e100.net"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Reverse DNS Lookup</div>
+                  <div class="finding-plugin">reverse-dns</div>
+                </td>
+                <td class="finding-title">Reverse DNS: 142.251.10.101 → sd-in-f101.1e100.net</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="reverse dns: 142.251.10.101 → sd-in-f101.1e100.net">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>PTR record for 142.251.10.101 is sd-in-f101.1e100.net.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "ip": "142.251.10.101",
+  "ptr": "sd-in-f101.1e100.net"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="reverse dns: 142.251.10.102 → sd-in-f102.1e100.net"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">Reverse DNS Lookup</div>
+                  <div class="finding-plugin">reverse-dns</div>
+                </td>
+                <td class="finding-title">Reverse DNS: 142.251.10.102 → sd-in-f102.1e100.net</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="reverse dns: 142.251.10.102 → sd-in-f102.1e100.net">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>PTR record for 142.251.10.102 is sd-in-f102.1e100.net.</p>
+                      </div>
+                      
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "ip": "142.251.10.102",
+  "ptr": "sd-in-f102.1e100.net"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="server header discloses: gws"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">HTTP Security Headers</div>
+                  <div class="finding-plugin">http-headers</div>
+                </td>
+                <td class="finding-title">Server header discloses: gws</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">—</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="server header discloses: gws">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Server header reveals software version.</p>
+                      </div>
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Solution</h4>
+                        <p class="solution">Consider removing or obfuscating the Server header.</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers</a>
+                        
+                        <a href="https://owasp.org/www-project-secure-headers/" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://owasp.org/www-project-secure-headers/</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "server": "gws"
+}</div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>URL</h4>
+                        <p><a href="https://www.google.com/" target="_blank" style="color:var(--accent)">https://www.google.com/</a></p>
+                      </div>
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr class="finding-row" data-sev="Info" data-title="tls version: tlsv1.3"
+                  onclick="toggleFindingDetail(this)">
+                <td>
+                  <span class="sev-pill info">Info</span>
+                </td>
+                <td>
+                  <div class="finding-title" style="font-size:0.82rem">TLS/SSL Certificate &amp; Configuration Check</div>
+                  <div class="finding-plugin">tls-check</div>
+                </td>
+                <td class="finding-title">TLS version: TLSv1.3</td>
+                <td style="font-weight:700">
+                  0.0
+                </td>
+                <td style="color:var(--text-secondary)">443</td>
+              </tr>
+              <tr class="finding-detail" data-sev="Info" data-title="tls version: tlsv1.3">
+                <td colspan="5">
+                  <div class="detail-grid">
+                    <div>
+                      <div class="detail-block">
+                        <h4>Description</h4>
+                        <p>Server uses TLSv1.3.</p>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>References</h4>
+                        
+                        <a href="https://ssl-config.mozilla.org/" target="_blank" style="color:var(--accent);font-size:0.8rem;display:block;margin-bottom:4px">https://ssl-config.mozilla.org/</a>
+                        
+                      </div>
+                      
+                    </div>
+                    <div>
+                      
+                      <div class="detail-block">
+                        <h4>CVSS v4.0</h4>
+                        <div class="cvss-box">
+                          <div class="cvss-score" style="color:var(--info)">0.0 / 10</div>
+                          <div class="cvss-vector">CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N</div>
+                        </div>
+                      </div>
+                      
+                      
+                      <div class="detail-block" style="margin-top:12px">
+                        <h4>Evidence</h4>
+                        <div class="evidence-pre">{
+  "tls_version": "TLSv1.3"
+}</div>
+                      </div>
+                      
+                      
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           OPEN PORTS
+           ═══════════════════════════════════════════════════════ -->
+      
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: TOPOLOGY
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-topology" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Network Topology</h2>
+            <span class="panel-hint">Service map for google.com</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            <div class="topology-graph">
+              <!-- Central host node -->
+              <div class="topo-center">
+                <div class="topo-node topo-host">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:28px;height:28px">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                  <div class="topo-label">google.com</div>
+                  <div class="topo-sub">0 open ports</div>
+                </div>
+              </div>
+
+              <!-- Service nodes -->
+              <div class="topo-services">
+                
+                
+                <div class="topo-empty">No open ports detected</div>
+                
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: COMPARE
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-compare" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Compare Scans</h2>
+            <span class="panel-hint">Severity distribution comparison</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            <div class="compare-grid">
+              <!-- Current scan -->
+              <div class="compare-card">
+                <div class="compare-card-header">
+                  <span class="compare-badge current">Current Scan</span>
+                  <span class="compare-date">2026-12-26 00:36:50</span>
+                </div>
+                <div class="compare-stats">
+                  
+                  
+                  <div class="compare-stat-row">
+                    <span class="compare-sev-label" style="color:var(--critical)">Critical</span>
+                    <div class="compare-bar-track">
+                      
+                      <div class="compare-bar-fill" style="width:0.0%;background:var(--critical)"></div>
+                    </div>
+                    <span class="compare-count">0</span>
+                  </div>
+                  
+                  
+                  <div class="compare-stat-row">
+                    <span class="compare-sev-label" style="color:var(--high)">High</span>
+                    <div class="compare-bar-track">
+                      
+                      <div class="compare-bar-fill" style="width:0.0%;background:var(--high)"></div>
+                    </div>
+                    <span class="compare-count">0</span>
+                  </div>
+                  
+                  
+                  <div class="compare-stat-row">
+                    <span class="compare-sev-label" style="color:var(--medium)">Medium</span>
+                    <div class="compare-bar-track">
+                      
+                      <div class="compare-bar-fill" style="width:23.5%;background:var(--medium)"></div>
+                    </div>
+                    <span class="compare-count">4</span>
+                  </div>
+                  
+                  
+                  <div class="compare-stat-row">
+                    <span class="compare-sev-label" style="color:var(--low)">Low</span>
+                    <div class="compare-bar-track">
+                      
+                      <div class="compare-bar-fill" style="width:41.2%;background:var(--low)"></div>
+                    </div>
+                    <span class="compare-count">7</span>
+                  </div>
+                  
+                  
+                  <div class="compare-stat-row">
+                    <span class="compare-sev-label" style="color:var(--info)">Info</span>
+                    <div class="compare-bar-track">
+                      
+                      <div class="compare-bar-fill" style="width:100.0%;background:var(--info)"></div>
+                    </div>
+                    <span class="compare-count">17</span>
+                  </div>
+                  
+                </div>
+                <div class="compare-footer">
+                  <span>Risk Score: <strong>30.7</strong></span>
+                  <span>Findings: <strong>28</strong></span>
+                </div>
+              </div>
+
+              <!-- Previous scan (placeholder) -->
+              <div class="compare-card">
+                <div class="compare-card-header">
+                  <span class="compare-badge previous">Previous Scan</span>
+                  <span class="compare-date" style="color:var(--text-muted)">No previous scan</span>
+                </div>
+                <div class="compare-empty">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:40px;height:40px;color:var(--text-muted);margin-bottom:12px">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                  <p>Run another scan to compare results over time.</p>
+                  <p style="font-size:0.8rem;color:var(--text-muted)">Use the dashboard to start a new scan.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: TRENDS
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-trends" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Security Trends</h2>
+            <span class="panel-hint">Finding distribution over time</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            
+            
+            <div class="trends-chart">
+              <div class="trend-item">
+                <div class="trend-label">Critical</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:0.0%;background:var(--critical)"></div>
+                </div>
+                <div class="trend-value">0</div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">High</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:0.0%;background:var(--high)"></div>
+                </div>
+                <div class="trend-value">0</div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">Medium</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:24.0%;background:var(--medium)"></div>
+                </div>
+                <div class="trend-value">4</div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">Low</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:41.0%;background:var(--low)"></div>
+                </div>
+                <div class="trend-value">7</div>
+              </div>
+              <div class="trend-item">
+                <div class="trend-label">Info</div>
+                <div class="trend-bar-track">
+                  <div class="trend-bar" style="width:100.0%;background:var(--info)"></div>
+                </div>
+                <div class="trend-value">17</div>
+              </div>
+            </div>
+            <div class="trends-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:16px;height:16px">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Trend data accumulates across multiple scans. Run more scans to see historical trends.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: PROJECTS
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-projects" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Projects</h2>
+            <span class="panel-hint">Scan history and projects</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            <div class="projects-grid">
+              <div class="project-card active-project">
+                <div class="project-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                  </svg>
+                </div>
+                <div class="project-info">
+                  <div class="project-name">google.com</div>
+                  <div class="project-meta">
+                    28 findings · 26.06s · 2026-12-26 00:36:50
+                  </div>
+                  <div class="project-badges">
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    <span class="project-badge" style="background:var(--medium)-bg;color:var(--medium)">4 Medium</span>
+                    
+                    
+                  </div>
+                </div>
+                <div class="project-status">Current</div>
+              </div>
+            </div>
+            <div class="projects-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:16px;height:16px">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              Projects group related scans together. Use the dashboard to manage scan history.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════
+           VIEW: EXPORT
+           ═══════════════════════════════════════════════════════ -->
+      <div class="view-section" id="view-export" style="display:none">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Export Report</h2>
+            <span class="panel-hint">Download scan results</span>
+          </div>
+          <div class="panel-body" style="padding:24px">
+            <div class="export-grid">
+              <button class="export-card" onclick="window.print()">
+                <div class="export-icon" style="background:var(--critical-bg);color:var(--critical)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="17"/><line x1="16" y1="17" x2="8" y2="13"/>
+                  </svg>
+                </div>
+                <div class="export-info">
+                  <div class="export-title">PDF / Print</div>
+                  <div class="export-desc">Print this report or save as PDF</div>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--text-muted)">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+
+              <button class="export-card" onclick="exportJSON()">
+                <div class="export-icon" style="background:var(--low-bg);color:var(--low)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px">
+                    <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+                  </svg>
+                </div>
+                <div class="export-info">
+                  <div class="export-title">JSON Data</div>
+                  <div class="export-desc">Raw scan data for integrations</div>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--text-muted)">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+
+              <button class="export-card" onclick="exportCSV()">
+                <div class="export-icon" style="background:var(--accent);color:white;opacity:0.9">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </div>
+                <div class="export-info">
+                  <div class="export-title">CSV Spreadsheet</div>
+                  <div class="export-desc">Export findings to spreadsheet</div>
+                </div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--text-muted)">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="report-footer">
+      Generated by <strong>Scan Insights for VulnScan</strong> · 2026-12-26 00:36:50<br>
+      Scan ID: 2c0c1d4a · Target: google.com
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Finding detail toggle
+function toggleFindingDetail(row) {
+  const detail = row.nextElementSibling;
+  if (detail && detail.classList.contains('finding-detail')) {
+    const isOpen = detail.classList.toggle('open');
+    row.classList.toggle('open', isOpen);
+    // Close other open details in same table
+    if (isOpen) {
+      const table = row.closest('table');
+      table.querySelectorAll('tr.finding-row.open').forEach(r => {
+        if (r !== row) {
+          r.classList.remove('open');
+          r.nextElementSibling?.classList.remove('open');
+        }
+      });
+    }
+  }
+}
+
+// Filter
+let currentFilter = 'all';
+
+function filterFindings(sev) {
+  currentFilter = sev;
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.filter === sev);
+  });
+
+  const query = (document.getElementById('searchInput').value || '').toLowerCase();
+
+  document.querySelectorAll('tr.finding-row').forEach(row => {
+    const rowSev = row.dataset.sev;
+    const title = row.dataset.title;
+    const detail = row.nextElementSibling;
+
+    let show = true;
+    if (sev !== 'all' && rowSev !== sev) show = false;
+    if (query && !title.includes(query)) show = false;
+
+    row.classList.toggle('hidden-by-filter', !show);
+    if (detail) {
+      detail.classList.toggle('hidden-by-filter', !show);
+      if (!show) detail.classList.remove('open');
+    }
+  });
+}
+
+// View switching (sidebar)
+function showView(view, el) {
+  document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  // Hide all view sections
+  document.querySelectorAll('.view-section').forEach(v => v.style.display = 'none');
+
+  // Show/hide main content sections based on view
+  const mainSections = document.querySelectorAll('.content > .panel, .content > .kpi-row, .content > .two-col, .content > .filter-row');
+  const viewMap = {
+    'dashboard': 'all',
+    'vulnerabilities': 'vuln-only',
+    'hosts': 'hosts-only',
+    'services': 'services-only',
+    'topology': 'view-topology',
+    'compare': 'view-compare',
+    'trends': 'view-trends',
+    'projects': 'view-projects',
+    'export': 'view-export',
+  };
+
+  const target = viewMap[view];
+
+  if (target === 'all') {
+    // Show everything
+    mainSections.forEach(s => s.style.display = '');
+    document.querySelectorAll('.view-section').forEach(v => v.style.display = 'none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (target.startsWith('view-')) {
+    // Hide main panels, show view section
+    mainSections.forEach(s => s.style.display = 'none');
+    const section = document.getElementById(target);
+    if (section) {
+      section.style.display = 'block';
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  } else if (target === 'vuln-only') {
+    // Show only findings panel
+    mainSections.forEach(s => s.style.display = 'none');
+    document.getElementById('all-findings').style.display = '';
+    document.getElementById('all-findings').scrollIntoView({ behavior: 'smooth' });
+  } else if (target === 'hosts-only') {
+    // Show only hosts section (the two-col with hosts)
+    mainSections.forEach(s => s.style.display = 'none');
+    document.querySelector('.two-col').style.display = '';
+    document.querySelector('.two-col').scrollIntoView({ behavior: 'smooth' });
+  } else if (target === 'services-only') {
+    // Show only ports panel
+    mainSections.forEach(s => s.style.display = 'none');
+    const portsPanel = document.querySelector('.ports-table')?.closest('.panel');
+    if (portsPanel) {
+      portsPanel.style.display = '';
+      portsPanel.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+}
+
+// Export functions
+function exportJSON() {
+  const data = {"duration_seconds": 26.06, "findings": [{"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 8.9, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:R/VC:H/VI:H/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H", "description": "CSP mitigates XSS and data injection attacks.", "evidence": {"header": "content-security-policy", "status": 200}, "host": "google.com", "id": "543f8ae5", "output": "", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "port": null, "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "severity": "Medium", "solution": "Add a Content-Security-Policy header with appropriate directives.", "title": "Missing Content-Security-Policy", "url": "https://www.google.com/"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L", "description": "Strict-Transport-Security forces HTTPS connections.", "evidence": {"header": "strict-transport-security", "status": 200}, "host": "google.com", "id": "05721a35", "output": "", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "port": null, "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "severity": "Medium", "solution": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains", "title": "Missing HSTS header", "url": "https://www.google.com/"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L", "description": "Page loads resources over HTTP while served via HTTPS. This causes browser warnings and potential man-in-the-middle issues.", "evidence": {"mixed_content_count": 1}, "host": "google.com", "id": "6f835a1a", "output": "", "plugin_id": "html-meta", "plugin_name": "HTML Meta \u0026 Page Analysis", "port": null, "references": [], "severity": "Medium", "solution": "Update resource URLs to use HTTPS or protocol-relative URLs.", "title": "Mixed content: 1 HTTP resource(s) on HTTPS page", "url": "https://www.google.com/"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L", "description": "HTTP request stayed on HTTP: http://www.google.com/", "evidence": {"http_url": "http://www.google.com/"}, "host": "google.com", "id": "8036a0c2", "output": "", "plugin_id": "redirect-http", "plugin_name": "HTTP to HTTPS Redirect", "port": null, "references": [], "severity": "Medium", "solution": "Configure server to redirect all HTTP traffic to HTTPS.", "title": "No HTTP \u2192 HTTPS redirect", "url": null}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L", "description": "Controls referrer information sent with requests.", "evidence": {"header": "referrer-policy", "status": 200}, "host": "google.com", "id": "baf18bcc", "output": "", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "port": null, "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "severity": "Low", "solution": "Add: Referrer-Policy: strict-origin-when-cross-origin", "title": "Missing Referrer-Policy", "url": "https://www.google.com/"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L", "description": "Prevents MIME-type sniffing.", "evidence": {"header": "x-content-type-options", "status": 200}, "host": "google.com", "id": "de962ab8", "output": "", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "port": null, "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "severity": "Low", "solution": "Add: X-Content-Type-Options: nosniff", "title": "Missing X-Content-Type-Options", "url": "https://www.google.com/"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.2, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L", "description": "No \u003cmeta charset\u003e tag found.", "evidence": {}, "host": "google.com", "id": "03a176fc", "output": "", "plugin_id": "html-meta", "plugin_name": "HTML Meta \u0026 Page Analysis", "port": null, "references": [], "severity": "Low", "solution": "Add: \u003cmeta charset=\"utf-8\"\u003e", "title": "Missing charset declaration", "url": "https://www.google.com/"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "/crossdomain.xml returns HTTP 200.", "evidence": {"path": "/crossdomain.xml", "status": 200}, "host": "google.com", "id": "df281fdc", "output": "", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "port": null, "references": [], "severity": "Low", "solution": "", "title": "Path exists: /crossdomain.xml (HTTP 200)", "url": "https://www.google.com/crossdomain.xml"}, {"category": "api", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.2, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L", "description": "Error page contains stack trace or verbose output.", "evidence": {"path": "/api/nonexistent", "pattern": "at .+\\(.+:\\d+\\)"}, "host": "google.com", "id": "78cc3039", "output": "", "plugin_id": "json-error", "plugin_name": "Verbose Error Messages", "port": null, "references": [], "severity": "Low", "solution": "Return generic error messages in production.", "title": "Verbose error at /api/nonexistent (HTTP 404)", "url": "https://google.com/api/nonexistent"}, {"category": "api", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.2, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L", "description": "Error page contains stack trace or verbose output.", "evidence": {"path": "/api/v1/nonexistent", "pattern": "at .+\\(.+:\\d+\\)"}, "host": "google.com", "id": "21d6e9bc", "output": "", "plugin_id": "json-error", "plugin_name": "Verbose Error Messages", "port": null, "references": [], "severity": "Low", "solution": "Return generic error messages in production.", "title": "Verbose error at /api/v1/nonexistent (HTTP 404)", "url": "https://google.com/api/v1/nonexistent"}, {"category": "api", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.2, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L", "description": "Error page contains stack trace or verbose output.", "evidence": {"path": "/nonexistent-page", "pattern": "at .+\\(.+:\\d+\\)"}, "host": "google.com", "id": "140c2ca3", "output": "", "plugin_id": "json-error", "plugin_name": "Verbose Error Messages", "port": null, "references": [], "severity": "Low", "solution": "Return generic error messages in production.", "title": "Verbose error at /nonexistent-page (HTTP 404)", "url": "https://google.com/nonexistent-page"}, {"category": "api", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "API docs accessible at /docs.", "evidence": {"path": "/docs"}, "host": "google.com", "id": "f1aaf7aa", "output": "", "plugin_id": "api-endpoints", "plugin_name": "API Endpoint Discovery", "port": null, "references": [], "severity": "Info", "solution": "", "title": "API documentation at /docs", "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/\u0026emr=1\u0026followup=https://docs.google.com/\u0026osid=1\u0026passive=1209600\u0026flowName=WebLiteSignIn\u0026flowEntry=ServiceLogin\u0026dsh=S-1389388926:1798220205758000"}, {"category": "dns", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "google.com resolves to 6 address(es).", "evidence": {"addresses": ["142.251.10.100", "142.251.10.101", "142.251.10.102", "142.251.10.113", "142.251.10.138", "142.251.10.139"]}, "host": "google.com", "id": "59d9d243", "output": "", "plugin_id": "dns-info", "plugin_name": "DNS Resolution \u0026 Records", "port": null, "references": ["https://developers.cloudflare.com/dns/"], "severity": "Info", "solution": "", "title": "DNS resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139", "url": null}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "Favicon at /favicon.ico (hash: 3798651587).", "evidence": {"hash_signed": -496315709, "hash_unsigned": 3798651587}, "host": "google.com", "id": "3bec1501", "output": "", "plugin_id": "favicon-hash", "plugin_name": "Favicon Fingerprint", "port": null, "references": [], "severity": "Info", "solution": "", "title": "Favicon found", "url": "https://www.google.com/favicon.ico"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "Controls browser features (camera, microphone, geolocation, etc.).", "evidence": {"header": "permissions-policy", "status": 200}, "host": "google.com", "id": "5c132f75", "output": "", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "port": null, "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "severity": "Info", "solution": "Add: Permissions-Policy: geolocation=(), camera=()", "title": "Missing Permissions-Policy", "url": "https://www.google.com/"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "No viewport meta tag \u2014 page may not be mobile-optimized.", "evidence": {}, "host": "google.com", "id": "da0699bf", "output": "", "plugin_id": "html-meta", "plugin_name": "HTML Meta \u0026 Page Analysis", "port": null, "references": [], "severity": "Info", "solution": "Add: \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\"\u003e", "title": "Missing viewport meta tag", "url": "https://www.google.com/"}, {"category": "network", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "nmap binary not found. Install nmap for deeper scanning.", "evidence": {}, "host": "google.com", "id": "b2ff20f8", "output": "", "plugin_id": "nmap-scan", "plugin_name": "Nmap Port \u0026 Service Scanner", "port": null, "references": ["https://nmap.org/book/man.html"], "severity": "Info", "solution": "Install nmap: https://nmap.org/download.html", "title": "Nmap not available", "url": null}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "No login form detected on the target. Authenticated scan skipped.", "evidence": {}, "host": "google.com", "id": "c3b86c20", "output": "", "plugin_id": "auth-scan", "plugin_name": "Authenticated Scan", "port": null, "references": [], "severity": "Info", "solution": "Provide login_url in auth config if the form is on another page.", "title": "No login form found", "url": null}, {"category": "network", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "Found 2 open ports.", "evidence": {"open_ports": [{"banner": "", "port": 80, "service": "HTTP"}, {"banner": "", "port": 443, "service": "HTTPS"}]}, "host": "google.com", "id": "7d06959d", "output": "", "plugin_id": "port-scan", "plugin_name": "Port Scanner", "port": null, "references": ["https://en.wikipedia.org/wiki/Port_scan"], "severity": "Info", "solution": "", "title": "Open ports discovered: 80, 443", "url": null}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "/favicon.ico returns HTTP 200.", "evidence": {"path": "/favicon.ico", "status": 200}, "host": "google.com", "id": "6508cf0d", "output": "", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "port": null, "references": [], "severity": "Info", "solution": "", "title": "Path exists: /favicon.ico (HTTP 200)", "url": "https://www.google.com/favicon.ico"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "/health returns HTTP 200.", "evidence": {"path": "/health", "status": 200}, "host": "google.com", "id": "9ccaa772", "output": "", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "port": null, "references": [], "severity": "Info", "solution": "", "title": "Path exists: /health (HTTP 200)", "url": "https://health.google/"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "/robots.txt returns HTTP 200.", "evidence": {"path": "/robots.txt", "status": 200}, "host": "google.com", "id": "2c34b490", "output": "", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "port": null, "references": [], "severity": "Info", "solution": "", "title": "Path exists: /robots.txt (HTTP 200)", "url": "https://www.google.com/robots.txt"}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "/sitemap.xml returns HTTP 200.", "evidence": {"path": "/sitemap.xml", "status": 200}, "host": "google.com", "id": "13ad8d14", "output": "", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "port": null, "references": [], "severity": "Info", "solution": "", "title": "Path exists: /sitemap.xml (HTTP 200)", "url": "https://www.google.com/sitemap.xml"}, {"category": "dns", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "PTR record for 142.251.10.100 is sd-in-f100.1e100.net.", "evidence": {"ip": "142.251.10.100", "ptr": "sd-in-f100.1e100.net"}, "host": "google.com", "id": "5e1af20c", "output": "", "plugin_id": "reverse-dns", "plugin_name": "Reverse DNS Lookup", "port": null, "references": [], "severity": "Info", "solution": "", "title": "Reverse DNS: 142.251.10.100 \u2192 sd-in-f100.1e100.net", "url": null}, {"category": "dns", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "PTR record for 142.251.10.101 is sd-in-f101.1e100.net.", "evidence": {"ip": "142.251.10.101", "ptr": "sd-in-f101.1e100.net"}, "host": "google.com", "id": "eb0686fd", "output": "", "plugin_id": "reverse-dns", "plugin_name": "Reverse DNS Lookup", "port": null, "references": [], "severity": "Info", "solution": "", "title": "Reverse DNS: 142.251.10.101 \u2192 sd-in-f101.1e100.net", "url": null}, {"category": "dns", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "PTR record for 142.251.10.102 is sd-in-f102.1e100.net.", "evidence": {"ip": "142.251.10.102", "ptr": "sd-in-f102.1e100.net"}, "host": "google.com", "id": "575efdb9", "output": "", "plugin_id": "reverse-dns", "plugin_name": "Reverse DNS Lookup", "port": null, "references": [], "severity": "Info", "solution": "", "title": "Reverse DNS: 142.251.10.102 \u2192 sd-in-f102.1e100.net", "url": null}, {"category": "web", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "Server header reveals software version.", "evidence": {"server": "gws"}, "host": "google.com", "id": "6400726b", "output": "", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "port": null, "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "severity": "Info", "solution": "Consider removing or obfuscating the Server header.", "title": "Server header discloses: gws", "url": "https://www.google.com/"}, {"category": "tls", "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_v3_score": null, "cvss_v3_vector": "", "cvss_vector": "", "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "description": "Server uses TLSv1.3.", "evidence": {"tls_version": "TLSv1.3"}, "host": "google.com", "id": "4574212e", "output": "", "plugin_id": "tls-check", "plugin_name": "TLS/SSL Certificate \u0026 Configuration Check", "port": 443, "references": ["https://ssl-config.mozilla.org/"], "severity": "Info", "solution": "", "title": "TLS version: TLSv1.3", "url": null}], "finished_at": "2026-12-25T17:36:50.473306+00:00", "host_info": {"facts": 5, "graph": {"edges": 12, "facts": 5, "findings": 0, "goals": 1, "intents": 11, "recent_facts": [{"data": {"result": {"body_preview": "\u003c!doctype html\u003e\u003chtml itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"id\"\u003e\u003chead\u003e\u003cmeta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"\u003e\u003cmeta content=\"/images/branding/googleg/1x/googleg_standard_color_128dp.png\" itemprop=\"image\"\u003e\u003ctitle\u003eGoogle\u003c/title\u003e\u003cscript nonce=\"SIPwDlQBlyCf-Qw_WUtgtw\"\u003e(function(){var _g={kEI:\u0027sqkua7qsENy64-EP1puRyQo\u0027,kEXPI:\u00270,4318858,16105,344796,5534370,320,68,241,100,206,5989769,137,30819157,25446232,176146,200568,79555,63177,34514,3026,30,766,74226,40994", "headers": {"Accept-CH": "Sec-CH-Prefers-Color-Scheme", "Alt-Svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000", "Cache-Control": "private, max-age=0", "Content-Encoding": "gzip", "Content-Security-Policy-Report-Only": "object-src \u0027none\u0027;base-uri \u0027self\u0027;script-src \u0027nonce-SIPwDlQBlyCf-Qw_WUtgtw\u0027 \u0027strict-dynamic\u0027 \u0027report-sample\u0027 \u0027unsafe-eval\u0027 \u0027unsafe-inline\u0027 https: http:;report-uri https://csp.withgoogle.com/csp/gws/other-hp", "Content-Type": "text/html; charset=ISO-8859-1", "Date": "Fri, 25 Dec 2026 17:36:50 GMT", "Expires": "-1", "P3P": "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\"", "Server": "gws", "Set-Cookie": "__Secure-STRP=ABNhA6hgjHRClnJU1KsDz1clJ8n11aTJJrK0w8VFVOT9NPHrter8jxItD8_2n540L3gK-MsEriNnxR-CSPFNJE1LtVWoIaXCGbOY; expires=Fri, 25-Dec-2026 17:41:50 GMT; path=/; domain=.google.com; Secure; HttpOnly; SameSite=strict, AEC=Aaa9EJoXypyqgNxYuLbWn_dlB_pM3Y75nqTqPF00uNjmvTsCjrKcGQ8Nu0I; expires=Wed, 23-Jun-2027 17:36:50 GMT; path=/; domain=.google.com; Secure; HttpOnly; SameSite=lax, NID=CvMBCAESpQEBktb8T3IV-u1c3QIUmaXqgabBdsMCsaWYCLu_PjzhXd9MkMfm-pDV-Bu-wa3NSWX3szJ9A0GdiK-8-kXH8m0nLi7-DgS39D1mveMr1eDcuyEwayJeiAgULro0y9KKYEj1ZorYWiSkIvysMXZFm1utKYIevaHa6Aaa1viY_RUXIMx3kkmV_tWr1G04UzH9snciFHxZClGMsVoGxvDXsc2rE0PoBZcoATJFAUbWjh9g8Q6KBvchCiKkjvmqkpc39P1tC_p0DMZsmy5KG5yJjYDN3VHa-9pW0pCSsJCuX2tAVotCYh8VsAeGMm0QGtEC; expires=Sat, 26-Jun-2027 17:36:50 GMT; path=/; domain=.google.com; HttpOnly", "Transfer-Encoding": "chunked", "X-Frame-Options": "SAMEORIGIN", "X-XSS-Protection": "0"}, "status": 200, "url": "https://www.google.com/"}, "tool": "http_request"}, "label": "HTTP analysis on google.com: {\"status\": 200, \"headers\": {\"Content-Type\": \"text/html; charset=ISO-8859-1\", \"Date\": \"Fri, 25 Dec 2026 17:36:50 GMT\", \"Expires\": \"-1\", \"Cache-Control\": \"private, max-age=0\", \"Content-Security-Policy-R"}, {"data": {"result": {"body_preview": "\u003c!doctype html\u003e\u003chtml itemscope=\"\" itemtype=\"http://schema.org/WebPage\" lang=\"id\"\u003e\u003chead\u003e\u003cmeta content=\"text/html; charset=UTF-8\" http-equiv=\"Content-Type\"\u003e\u003cmeta content=\"/images/branding/googleg/1x/googleg_standard_color_128dp.png\" itemprop=\"image\"\u003e\u003ctitle\u003eGoogle\u003c/title\u003e\u003cscript nonce=\"hKOt3Y_7aObe3CrTsfA-hQ\"\u003e(function(){var _g={kEI:\u0027sakua5HmL7ObhvcP3OLnoAo\u0027,kEXPI:\u00270,203117,4122138,9708,344796,5532818,1552,387,243,100,204,5989770,136,30819158,25446234,176144,200568,33266,23867,2,85597,34514,3026,15", "headers": {"Accept-CH": "Sec-CH-Prefers-Color-Scheme", "Alt-Svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000", "Cache-Control": "private, max-age=0", "Content-Encoding": "gzip", "Content-Security-Policy-Report-Only": "object-src \u0027none\u0027;base-uri \u0027self\u0027;script-src \u0027nonce-hKOt3Y_7aObe3CrTsfA-hQ\u0027 \u0027strict-dynamic\u0027 \u0027report-sample\u0027 \u0027unsafe-eval\u0027 \u0027unsafe-inline\u0027 https: http:;report-uri https://csp.withgoogle.com/csp/gws/other-hp", "Content-Type": "text/html; charset=ISO-8859-1", "Date": "Fri, 25 Dec 2026 17:36:49 GMT", "Expires": "-1", "P3P": "CP=\"This is not a P3P policy! See g.co/p3phelp for more info.\"", "Server": "gws", "Set-Cookie": "__Secure-STRP=ABNhA6g2V6b2-AaDA23OunxQQ1NIy07FiOK_Rb1YKZztpMfXNGGrrFAQd2cll-FeKSxfPAiaji4wiAQNY5BUdpM9aurg8GJWb9qm; expires=Fri, 25-Dec-2026 17:41:49 GMT; path=/; domain=.google.com; Secure; HttpOnly; SameSite=strict, AEC=Aaa9EJoXZA856mT2u92IEbhqSVfBq64ZyA7wXGmKb1lQExePHFqWPcaZrQ; expires=Wed, 23-Jun-2027 17:36:49 GMT; path=/; domain=.google.com; Secure; HttpOnly; SameSite=lax, NID=CvMBCAESpQEBktb8T2jVQ6sB8hStJkM-isrvE_arZCpGo9IbtJsj9FnzZFFx7l8Ptgj7VsI5vDjbdMDV1jF6tuCtaH9XFBmgVzWZgc5lKbRYz7fDAR9-P2QhuLq4vWdI5b2E3e4YzbnotW_Rgjf1cisshCAPxNwzA20ZIzwOeWjYJjeKO1LoXeern7Pej6dIZTYiccnf4dn5VYBFMMM_vwlcrgRAyL7aKHuUDxkoATJFAUbWjh8A1hJKo_Z7T25M7ZelJ4sYJQcoQ3fumjyr2vG63ej7PKV7fP-th9_rcIep5O_GQafulv_mPWFKHrqsIMYXo2II; expires=Sat, 26-Jun-2027 17:36:49 GMT; path=/; domain=.google.com; HttpOnly", "Transfer-Encoding": "chunked", "X-Frame-Options": "SAMEORIGIN", "X-XSS-Protection": "0"}, "status": 200, "url": "https://www.google.com/"}, "tool": "http_request"}, "label": "HTTP analysis and security headers: {\"status\": 200, \"headers\": {\"Content-Type\": \"text/html; charset=ISO-8859-1\", \"Date\": \"Fri, 25 Dec 2026 17:36:49 GMT\", \"Expires\": \"-1\", \"Cache-Control\": \"private, max-age=0\", \"Content-Security-Policy-R"}, {"data": {"result": {"findings": 28, "open_ports": 2, "risk_score": 30.7, "severity_counts": {"Critical": 0, "High": 0, "Info": 17, "Low": 7, "Medium": 4, "None": 0}}, "tool": "scan_host"}, "label": "Full vulnerability scan (all plugins): {\"findings\": 28, \"open_ports\": 2, \"risk_score\": 30.7, \"severity_counts\": {\"Critical\": 0, \"High\": 0, \"Medium\": 4, \"Low\": 7, \"Info\": 17, \"None\": 0}}"}, {"data": {"result": {"count": 2, "open_ports": [80, 443]}, "tool": "port_scan"}, "label": "Port scan and service detection: {\"open_ports\": [80, 443], \"count\": 2}"}, {"data": {"result": {"addresses": ["142.251.10.100", "142.251.10.101", "142.251.10.102", "142.251.10.113", "142.251.10.138", "142.251.10.139"], "count": 6}, "tool": "dns_lookup"}, "label": "DNS resolution and reconnaissance: {\"addresses\": [\"142.251.10.100\", \"142.251.10.101\", \"142.251.10.102\", \"142.251.10.113\", \"142.251.10.138\", \"142.251.10.139\"], \"count\": 6}"}]}, "intents": 11}, "open_ports": [], "plugin_count": 28, "profile": {"name": "default", "timeout": 10.0}, "risk_score": 30.7, "scan_id": "2c0c1d4a", "severity_counts": {"Critical": 0, "High": 0, "Info": 17, "Low": 7, "Medium": 4, "None": 0}, "started_at": "2026-12-25T17:36:24.416317+00:00", "target": {"host": "google.com", "is_web": true, "ports": null}};
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vulnscan-google.com-2c0c1d4a.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportCSV() {
+  const findings = [{"id": "543f8ae5", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "category": "web", "severity": "Medium", "title": "Missing Content-Security-Policy", "description": "CSP mitigates XSS and data injection attacks.", "solution": "Add a Content-Security-Policy header with appropriate directives.", "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 8.9, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:R/VC:H/VI:H/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {"header": "content-security-policy", "status": 200}, "output": ""}, {"id": "05721a35", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "category": "web", "severity": "Medium", "title": "Missing HSTS header", "description": "Strict-Transport-Security forces HTTPS connections.", "solution": "Add: Strict-Transport-Security: max-age=31536000; includeSubDomains", "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {"header": "strict-transport-security", "status": 200}, "output": ""}, {"id": "6f835a1a", "plugin_id": "html-meta", "plugin_name": "HTML Meta & Page Analysis", "category": "web", "severity": "Medium", "title": "Mixed content: 1 HTTP resource(s) on HTTPS page", "description": "Page loads resources over HTTP while served via HTTPS. This causes browser warnings and potential man-in-the-middle issues.", "solution": "Update resource URLs to use HTTPS or protocol-relative URLs.", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {"mixed_content_count": 1}, "output": ""}, {"id": "8036a0c2", "plugin_id": "redirect-http", "plugin_name": "HTTP to HTTPS Redirect", "category": "web", "severity": "Medium", "title": "No HTTP \u2192 HTTPS redirect", "description": "HTTP request stayed on HTTP: http://www.google.com/", "solution": "Configure server to redirect all HTTP traffic to HTTPS.", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": null, "evidence": {"http_url": "http://www.google.com/"}, "output": ""}, {"id": "baf18bcc", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "category": "web", "severity": "Low", "title": "Missing Referrer-Policy", "description": "Controls referrer information sent with requests.", "solution": "Add: Referrer-Policy: strict-origin-when-cross-origin", "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {"header": "referrer-policy", "status": 200}, "output": ""}, {"id": "de962ab8", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "category": "web", "severity": "Low", "title": "Missing X-Content-Type-Options", "description": "Prevents MIME-type sniffing.", "solution": "Add: X-Content-Type-Options: nosniff", "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.3, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VI:L", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {"header": "x-content-type-options", "status": 200}, "output": ""}, {"id": "03a176fc", "plugin_id": "html-meta", "plugin_name": "HTML Meta & Page Analysis", "category": "web", "severity": "Low", "title": "Missing charset declaration", "description": "No <meta charset> tag found.", "solution": "Add: <meta charset=\"utf-8\">", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.2, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {}, "output": ""}, {"id": "df281fdc", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "category": "web", "severity": "Low", "title": "Path exists: /crossdomain.xml (HTTP 200)", "description": "/crossdomain.xml returns HTTP 200.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/crossdomain.xml", "evidence": {"path": "/crossdomain.xml", "status": 200}, "output": ""}, {"id": "78cc3039", "plugin_id": "json-error", "plugin_name": "Verbose Error Messages", "category": "api", "severity": "Low", "title": "Verbose error at /api/nonexistent (HTTP 404)", "description": "Error page contains stack trace or verbose output.", "solution": "Return generic error messages in production.", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.2, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://google.com/api/nonexistent", "evidence": {"path": "/api/nonexistent", "pattern": "at .+\\(.+:\\d+\\)"}, "output": ""}, {"id": "21d6e9bc", "plugin_id": "json-error", "plugin_name": "Verbose Error Messages", "category": "api", "severity": "Low", "title": "Verbose error at /api/v1/nonexistent (HTTP 404)", "description": "Error page contains stack trace or verbose output.", "solution": "Return generic error messages in production.", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.2, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://google.com/api/v1/nonexistent", "evidence": {"path": "/api/v1/nonexistent", "pattern": "at .+\\(.+:\\d+\\)"}, "output": ""}, {"id": "140c2ca3", "plugin_id": "json-error", "plugin_name": "Verbose Error Messages", "category": "api", "severity": "Low", "title": "Verbose error at /nonexistent-page (HTTP 404)", "description": "Error page contains stack trace or verbose output.", "solution": "Return generic error messages in production.", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 4.2, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://google.com/nonexistent-page", "evidence": {"path": "/nonexistent-page", "pattern": "at .+\\(.+:\\d+\\)"}, "output": ""}, {"id": "f1aaf7aa", "plugin_id": "api-endpoints", "plugin_name": "API Endpoint Discovery", "category": "api", "severity": "Info", "title": "API documentation at /docs", "description": "API docs accessible at /docs.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://accounts.google.com/v3/signin/identifier?continue=https://docs.google.com/&emr=1&followup=https://docs.google.com/&osid=1&passive=1209600&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S-1389388926:1798220205758000", "evidence": {"path": "/docs"}, "output": ""}, {"id": "59d9d243", "plugin_id": "dns-info", "plugin_name": "DNS Resolution & Records", "category": "dns", "severity": "Info", "title": "DNS resolves to: 142.251.10.100, 142.251.10.101, 142.251.10.102, 142.251.10.113, 142.251.10.138, 142.251.10.139", "description": "google.com resolves to 6 address(es).", "solution": "", "references": ["https://developers.cloudflare.com/dns/"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": null, "evidence": {"addresses": ["142.251.10.100", "142.251.10.101", "142.251.10.102", "142.251.10.113", "142.251.10.138", "142.251.10.139"]}, "output": ""}, {"id": "3bec1501", "plugin_id": "favicon-hash", "plugin_name": "Favicon Fingerprint", "category": "web", "severity": "Info", "title": "Favicon found", "description": "Favicon at /favicon.ico (hash: 3798651587).", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/favicon.ico", "evidence": {"hash_unsigned": 3798651587, "hash_signed": -496315709}, "output": ""}, {"id": "5c132f75", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "category": "web", "severity": "Info", "title": "Missing Permissions-Policy", "description": "Controls browser features (camera, microphone, geolocation, etc.).", "solution": "Add: Permissions-Policy: geolocation=(), camera=()", "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {"header": "permissions-policy", "status": 200}, "output": ""}, {"id": "da0699bf", "plugin_id": "html-meta", "plugin_name": "HTML Meta & Page Analysis", "category": "web", "severity": "Info", "title": "Missing viewport meta tag", "description": "No viewport meta tag \u2014 page may not be mobile-optimized.", "solution": "Add: <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {}, "output": ""}, {"id": "b2ff20f8", "plugin_id": "nmap-scan", "plugin_name": "Nmap Port & Service Scanner", "category": "network", "severity": "Info", "title": "Nmap not available", "description": "nmap binary not found. Install nmap for deeper scanning.", "solution": "Install nmap: https://nmap.org/download.html", "references": ["https://nmap.org/book/man.html"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": null, "evidence": {}, "output": ""}, {"id": "c3b86c20", "plugin_id": "auth-scan", "plugin_name": "Authenticated Scan", "category": "web", "severity": "Info", "title": "No login form found", "description": "No login form detected on the target. Authenticated scan skipped.", "solution": "Provide login_url in auth config if the form is on another page.", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": null, "evidence": {}, "output": ""}, {"id": "7d06959d", "plugin_id": "port-scan", "plugin_name": "Port Scanner", "category": "network", "severity": "Info", "title": "Open ports discovered: 80, 443", "description": "Found 2 open ports.", "solution": "", "references": ["https://en.wikipedia.org/wiki/Port_scan"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": null, "evidence": {"open_ports": [{"port": 80, "service": "HTTP", "banner": ""}, {"port": 443, "service": "HTTPS", "banner": ""}]}, "output": ""}, {"id": "6508cf0d", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "category": "web", "severity": "Info", "title": "Path exists: /favicon.ico (HTTP 200)", "description": "/favicon.ico returns HTTP 200.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/favicon.ico", "evidence": {"path": "/favicon.ico", "status": 200}, "output": ""}, {"id": "9ccaa772", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "category": "web", "severity": "Info", "title": "Path exists: /health (HTTP 200)", "description": "/health returns HTTP 200.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://health.google/", "evidence": {"path": "/health", "status": 200}, "output": ""}, {"id": "2c34b490", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "category": "web", "severity": "Info", "title": "Path exists: /robots.txt (HTTP 200)", "description": "/robots.txt returns HTTP 200.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/robots.txt", "evidence": {"path": "/robots.txt", "status": 200}, "output": ""}, {"id": "13ad8d14", "plugin_id": "common-paths", "plugin_name": "Common Path Probing", "category": "web", "severity": "Info", "title": "Path exists: /sitemap.xml (HTTP 200)", "description": "/sitemap.xml returns HTTP 200.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/sitemap.xml", "evidence": {"path": "/sitemap.xml", "status": 200}, "output": ""}, {"id": "5e1af20c", "plugin_id": "reverse-dns", "plugin_name": "Reverse DNS Lookup", "category": "dns", "severity": "Info", "title": "Reverse DNS: 142.251.10.100 \u2192 sd-in-f100.1e100.net", "description": "PTR record for 142.251.10.100 is sd-in-f100.1e100.net.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": null, "evidence": {"ip": "142.251.10.100", "ptr": "sd-in-f100.1e100.net"}, "output": ""}, {"id": "eb0686fd", "plugin_id": "reverse-dns", "plugin_name": "Reverse DNS Lookup", "category": "dns", "severity": "Info", "title": "Reverse DNS: 142.251.10.101 \u2192 sd-in-f101.1e100.net", "description": "PTR record for 142.251.10.101 is sd-in-f101.1e100.net.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": null, "evidence": {"ip": "142.251.10.101", "ptr": "sd-in-f101.1e100.net"}, "output": ""}, {"id": "575efdb9", "plugin_id": "reverse-dns", "plugin_name": "Reverse DNS Lookup", "category": "dns", "severity": "Info", "title": "Reverse DNS: 142.251.10.102 \u2192 sd-in-f102.1e100.net", "description": "PTR record for 142.251.10.102 is sd-in-f102.1e100.net.", "solution": "", "references": [], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": null, "evidence": {"ip": "142.251.10.102", "ptr": "sd-in-f102.1e100.net"}, "output": ""}, {"id": "6400726b", "plugin_id": "http-headers", "plugin_name": "HTTP Security Headers", "category": "web", "severity": "Info", "title": "Server header discloses: gws", "description": "Server header reveals software version.", "solution": "Consider removing or obfuscating the Server header.", "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers", "https://owasp.org/www-project-secure-headers/"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": null, "url": "https://www.google.com/", "evidence": {"server": "gws"}, "output": ""}, {"id": "4574212e", "plugin_id": "tls-check", "plugin_name": "TLS/SSL Certificate & Configuration Check", "category": "tls", "severity": "Info", "title": "TLS version: TLSv1.3", "description": "Server uses TLSv1.3.", "solution": "", "references": ["https://ssl-config.mozilla.org/"], "cve_ids": ["CVE-2021-3450", "CVE-2021-23017"], "cvss_score": 0.0, "cvss_vector_str": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N", "cvss_vector": "", "cvss_v3_score": null, "cvss_v3_vector": "", "host": "google.com", "port": 443, "url": null, "evidence": {"tls_version": "TLSv1.3"}, "output": ""}];
+  const headers = ['Severity', 'Plugin', 'Title', 'CVSS', 'Port', 'URL'];
+  const rows = findings.map(f => [
+    f.severity,
+    f.plugin_name,
+    '"' + String(f.title).replace(/"/g, '""') + '"',
+    f.cvss_score !== null && f.cvss_score !== undefined ? f.cvss_score : '',
+    f.port !== null && f.port !== undefined ? f.port : '',
+    f.url || '',
+  ]);
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vulnscan-google.com-2c0c1d4a.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
